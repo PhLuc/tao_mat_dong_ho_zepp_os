@@ -1,6 +1,6 @@
 # Tạo mặt đồng hồ Zepp OS từ ảnh của bạn
 
-Mặt đồng hồ cho **đồng hồ Amazfit chạy Zepp OS**, kèm một trang chạy trên máy tính: chọn đồng hồ, thả ảnh vào, bấm nút là ra mã QR để cài bằng app Zepp.
+Mặt đồng hồ cho **đồng hồ Amazfit chạy Zepp OS**, kèm một trang chạy trên máy tính: chọn đồng hồ, thả ảnh vào, xem thử, bấm nút là ra mã QR để cài bằng app Zepp. Không cần biết lập trình.
 
 ![Ban ngày, ban đêm, chỉnh sửa và màn hình luôn bật](docs/xem-truoc.jpg)
 
@@ -9,8 +9,9 @@ Mặt đồng hồ cho **đồng hồ Amazfit chạy Zepp OS**, kèm một trang
 - **10 cỡ màn hình:** tròn, vuông và Band 7. Xem danh sách bên dưới.
 - **Nền đổi theo giờ:** ảnh ban ngày và ban đêm tự đổi theo giờ mặt trời mọc, lặn. Chưa có dữ liệu thời tiết thì đổi lúc 06:00 và 18:00.
 - **Màn hình luôn bật (AOD):** nét vẽ trên nền đen, phần sáng khoảng 10% màn hình.
-- **Bật/tắt** ảnh ban đêm và AOD khi tạo mã, đặt tên riêng cho mặt đồng hồ.
-- **8 ô thông tin (Band 7: 4 ô), đổi được ngay trên đồng hồ:** bước chân, nhịp tim, kcal, nhiệt độ, UV, mặt trời mọc, mặt trời lặn, pin, độ ẩm. Chọn **Off** để ẩn ô.
+- **Xem thử trước khi cài** ngay trên trang: ban ngày, ban đêm, chỉnh sửa, AOD, các mức pin.
+- **Tự chọn khi tạo mã:** bật/tắt ban đêm và AOD, chọn hoặc ẩn từng ô thông tin, đặt tên riêng cho mặt đồng hồ.
+- **8 ô thông tin (Band 7: 4 ô), đổi được cả sau khi cài:** bước chân, nhịp tim, kcal, nhiệt độ, UV, mặt trời mọc, mặt trời lặn, pin, độ ẩm. Trên đồng hồ chọn **Off** để ẩn ô.
 - **Chạm vào ô** để mở ứng dụng tương ứng.
 - **Icon pin** đầy theo phần trăm và đổi màu theo mức: xanh, vàng cam (từ 30%), đỏ (từ 15%), nền đỏ (từ 5%).
 - **Icon trạng thái:** mất kết nối điện thoại, có đặt báo thức.
@@ -31,7 +32,7 @@ Mặt đồng hồ cho **đồng hồ Amazfit chạy Zepp OS**, kèm một trang
 | Vuông 320×380 | Bip 5 |
 | Vòng đeo tay 194×368 | Band 7 |
 
-Mới thử trên đồng hồ thật với Balance 2. Các cỡ khác đã thử trên đồng hồ giả lập, ai có máy thật vui lòng báo lại giúp.
+Bản đầu đã chạy trên Balance 2 thật. Các cỡ khác và những phần thêm sau (ẩn ô, icon pin mới, nhãn chỉnh sửa) mới thử trên đồng hồ giả lập. Ai có máy thật vui lòng báo lại ở mục [Issues](https://github.com/PhLuc/tao_mat_dong_ho_zepp_os/issues), kèm tên đồng hồ và ảnh chụp.
 
 ## Bắt đầu
 
@@ -43,7 +44,9 @@ Cần Windows 10/11 64-bit, [Node.js](https://nodejs.org) 20.19, 22.12 hoặc m�
    ```
 2. Bấm đúp **`Mo trang tao QR.bat`**. Lần đầu nó tự tải thư viện, đợi vài phút.
 3. Bấm **Đăng nhập Zepp**, dùng đúng tài khoản đang dùng trong app Zepp trên điện thoại.
-4. Chọn đồng hồ, thả ảnh vào các ô rồi bấm **Tạo mã QR**.
+4. Chọn đúng đồng hồ của bạn, thả ảnh vào các ô, kéo và phóng to để số không che mặt người.
+5. Lăn xuống **Xem thử layout** để xem trước. Muốn đổi hay ẩn ô nào thì bấm **Chỉnh sửa**.
+6. Bấm **Tạo mã QR**. Dùng xong thì đóng cửa sổ màu đen.
 
 ![Trang tạo mã QR](docs/trang-tao-qr.jpg)
 
@@ -67,9 +70,10 @@ Mã dùng được 7 ngày. Mặt có ảnh riêng được cài song song với
 
 ## Xem thử layout
 
-Lăn xuống cuối trang tạo mã QR có phần **Xem thử layout**: đúng ảnh, đồng hồ và lựa chọn đang có, xem được ban ngày, ban đêm, chỉnh sửa, AOD, các mức pin. Ở chế độ **Chỉnh sửa**, bấm một ô rồi đổi thông tin hoặc tắt ô đó; các ô đã chọn sẽ đi theo mã QR, sau khi cài vẫn đổi lại được trên đồng hồ. Phần này chạy chính code trong `watchface/` nên hiện giống khi cài.
+Phần **Xem thử layout** ở cuối trang tạo mã QR chạy chính code trong `watchface/`, với đúng ảnh, đồng hồ và lựa chọn ở phía trên, nên hiện giống khi cài.
 
-Muốn thử dời vị trí các ô thì mở `thiet-ke/xem-thu-layout.html` bằng trình duyệt để xem thử giờ, mức pin, trạng thái, ảnh nền và kéo dời vị trí. Trang này chỉ để xem: vị trí kéo ở đây không tự đưa vào mặt đồng hồ.
+- Kéo **Giờ** để xem nền đổi lúc mặt trời mọc, lặn. Kéo **Pin** để xem icon đầy dần và đổi màu.
+- Bấm **Chỉnh sửa**, bấm một ô rồi chọn thông tin khác hoặc **Tắt ô này**. Các ô đã chọn đi theo mã QR.
 
 ## Dành cho người sửa code
 
@@ -78,12 +82,12 @@ Muốn thử dời vị trí các ô thì mở `thiet-ke/xem-thu-layout.html` b�
 | `watchface/` | Code mặt đồng hồ. `chung.js` là giao diện dùng chung, `logic.js` là phần tính toán, `tuy-chon.js` là bật/tắt. Mỗi cỡ có thư mục riêng, tự sinh |
 | `assets/` | Ảnh cho từng cỡ, tự sinh từ `thiet-ke/`, đừng sửa tay |
 | `trang-tao-qr/` | Trang thả ảnh và máy chủ nhỏ chạy trên máy (`127.0.0.1`) |
-| `thiet-ke/` | Trang xem layout và công cụ tạo ảnh số, icon, nền |
+| `thiet-ke/` | Công cụ tạo ảnh số, icon, nền. `xem-thu-layout.html` để thử kéo dời vị trí các ô, chỉ để xem |
 | `thu-nghiem/` | Phép thử và đồng hồ giả lập đơn giản |
 | `chia-se/` | Công cụ đóng bản gửi cho người khác |
 
 ```
-npm install --ignore-scripts          # cài công cụ của Zepp
+npm ci --ignore-scripts               # cài công cụ của Zepp
 node thu-nghiem/logic.test.mjs        # thử phần tính toán
 node thu-nghiem/ngau-nhien.mjs        # hàng nghìn tình huống ngẫu nhiên, cảm biến hỏng, widget lỗi
 node thu-nghiem/may-chu.test.mjs      # thử máy chủ với dữ liệu xấu, không gửi gì lên Zepp
@@ -117,7 +121,9 @@ Gửi cả file `chia-se/Tao-mat-dong-ho.zip`, đừng gửi riêng file `.bat`.
 
 - Nhiệt độ và UV là dữ liệu thời tiết từ app Zepp, không phải cảm biến đo tại chỗ.
 - Mặt đồng hồ không biết số tin chưa đọc hay chế độ tiết kiệm pin. Đồng hồ tự hiện dấu cho các trạng thái này ở đỉnh màn hình.
-- Mặt cài bằng QR cần tài khoản tạo mã trùng với tài khoản trong app Zepp.
+- Mặt cài bằng QR cần tài khoản tạo mã trùng với tài khoản trong app Zepp. Phiên đăng nhập có thể hết hạn sau khoảng một ngày, khi đó đăng nhập lại trên trang.
+- Đồng hồ để kiểu 12 giờ sẽ không hiện AM/PM.
+- Công cụ của Zepp dùng một số thư viện cũ nên `npm audit` có cảnh báo. Trang chỉ chạy trên máy bạn và chỉ xử lý gói do chính nó tạo ra.
 
 ## Ghi công
 
