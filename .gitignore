@@ -1,0 +1,24 @@
+# thư viện, bản dựng
+node_modules/
+dist/
+chia-se/*.zip
+chia-se/*.tar.gz
+*.zab
+*.log
+__pycache__/
+
+# riêng tư: ảnh gốc chưa cắt, mã QR đã tạo
+/thiet-ke/src/
+ma-qr-*.png
+*.rar
+
+# kết quả thử nghiệm
+/thu-nghiem/*.png
+
+# bản sao thừa của thiet-ke ở thư mục gốc
+/src/
+/tools/
+/assets/*.*
+/xem-thu-layout.html
+/xem-truoc-*.png
+/thiet-ke/xem-truoc-*.png

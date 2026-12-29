@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mặt đồng hồ Balance 2 – duyệt layout</title>
+<style>
+/*FONTS*/
+*{box-sizing:border-box}
+body{margin:0;background:#191d26;color:#e9e6df;font:600 15px/1.5 Nunito,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:28px 20px 48px;display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:36px;align-items:start}
+h1{font-size:22px;line-height:1.25;margin:0 0 4px;font-weight:800}h2{font-size:15px;margin:0 0 8px;font-weight:800}
+p{margin:0 0 10px;color:#b3b5bd}
+.big{width:100%;max-width:500px;aspect-ratio:1;position:relative}
+.wrap{position:relative;overflow:hidden;border-radius:50%;box-shadow:0 0 0 2px #565c69;background:#000}
+.face{position:absolute;left:0;top:0;width:480px;height:480px;transform-origin:0 0;user-select:none;color:#fff8ea}
+.face .bg,.face .sh{position:absolute;inset:0;width:480px;height:480px;object-fit:cover}
+.day .sh{background:linear-gradient(180deg,rgba(18,42,74,.40) 0,rgba(18,42,74,0) 36%),linear-gradient(180deg,rgba(24,22,24,0) 62%,rgba(24,22,24,.62) 76%,rgba(24,22,24,.72) 100%)}
+.night .sh{background:linear-gradient(180deg,rgba(8,10,28,0) 60%,rgba(8,10,28,.60) 78%,rgba(8,10,28,.72) 100%)}
+.edit .sh{background:rgba(0,0,0,.62)}
+.it{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.65),0 0 7px rgba(0,0,0,.45)}
+.time{font:800 92px/1 Nunito;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.date{font:800 19px/1 Nunito;letter-spacing:.5px}.date b{color:#ffd58a;font-weight:800;margin-right:9px}
+.slot{width:100px;height:60px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;color:inherit;padding:0;font:800 27px/1 Nunito;letter-spacing:.4px;font-variant-numeric:tabular-nums}
+.slot svg{width:25px;height:25px;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.6))}
+.edit .slot{background:rgba(255,255,255,.13);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);cursor:pointer}
+.edit .slot.on{box-shadow:inset 0 0 0 3px #ffd58a;background:rgba(255,213,138,.2)}
+.r2 .slot,.slot.n{width:89px}
+.aod .time{font-weight:400;color:#dedbd2;text-shadow:none}.aod .date{color:#a5a39d;font-weight:600;text-shadow:none}.aod .date b{color:#c2a267;font-weight:700}
+.aodrow{display:flex;gap:22px;font:600 21px/1 Nunito;color:#b3b0a8;text-shadow:none}.aodrow span{display:flex;gap:6px;align-items:center}.aodrow svg{width:19px;height:19px;opacity:.75}
+.b2 span,.aodrow .b2{color:#ffd68a}.b3 span,.aodrow .b3{color:#ff8a82}
+.slot.b4::before{content:"";position:absolute;z-index:-1;inset:0 5px;border-radius:15px;background:#d92f2a;box-shadow:0 1px 5px rgba(0,0,0,.5)}.slot.b4 span{text-shadow:none}.aodrow .b4{color:#ff7a72}.aodrow .b4 svg{color:#ff6259!important}
+.st svg{width:25px;height:25px;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.75))}.aod .st svg{opacity:.7;filter:none}
+.sys{position:absolute;left:228px;top:7px;width:24px;height:24px;border-radius:50%;background:#2f7bff;color:#fff;display:grid;place-items:center}.sys svg{width:15px;height:15px}
+.drag .it{cursor:move;outline:1px dashed rgba(255,213,138,.9);outline-offset:2px;touch-action:none}
+.thumbs{display:grid;align-items:start;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+.thumbs button{background:none;border:0;padding:0;color:#b3b5bd;font:700 13px/1.3 Nunito;cursor:pointer}
+.thumbs .wrap{width:100%;aspect-ratio:1;margin-bottom:8px}.thumbs [aria-pressed=true]{color:#ffd58a}.thumbs [aria-pressed=true] .wrap{box-shadow:0 0 0 3px #ffd58a}
+section{border-top:1px solid #323845;padding:16px 0}section:first-of-type{margin-top:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.anh3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.anh3 button{background:none;border:0;padding:0;color:#c9cad0;font:700 13px/1.35 Nunito;cursor:pointer}
+.anh3 canvas{display:block;width:100%;max-width:118px;aspect-ratio:1;border-radius:50%;margin:0 auto 7px;background:#000;box-shadow:0 0 0 2px #565c69}.anh3 .on canvas,.anh3 .keo canvas{box-shadow:0 0 0 3px #ffd58a}.anh3 small{display:block;color:#9a9da8;font-weight:600}
+#crop{margin-top:12px}#gc{color:#b3b5bd;flex:1;min-width:150px;font-size:14px}.keoanh{cursor:grab}
+.b,select{background:#2a303d;color:#e9e6df;border:1px solid #444c5c;border-radius:9px;padding:7px 12px;font:700 14px/1.3 Nunito;cursor:pointer}
+.b:hover{background:#353d4d}.b.on{background:#ffd58a;color:#22201a;border-color:#ffd58a}
+:focus-visible{outline:3px solid #8cc6ff;outline-offset:2px}
+label{display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:center;margin:6px 0;color:#c9cad0}input[type=range]{width:100%;accent-color:#ffd58a}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:7px}.opts .b{display:flex;gap:8px;align-items:center;text-align:left}.opts svg{width:20px;height:20px;flex:none}
+.b.on svg{color:#22201a!important}
+@media(max-width:860px){main{grid-template-columns:1fr;gap:20px}}
+body.sheet main{display:block;max-width:none;width:1100px;padding:28px}body.sheet .big,body.sheet aside{display:none}
+body.sheet .thumbs{grid-template-columns:480px 480px;gap:28px 64px;margin:0;justify-content:center}body.sheet .thumbs button{font-size:22px;color:#e9e6df}body.sheet .thumbs .wrap{box-shadow:0 0 0 2px #565c69;margin-bottom:14px}
+</style></head><body>
+<main><div><div class="big wrap" id="big"></div><div class="thumbs" id="thumbs"></div></div>
+<aside><h1>Mặt đồng hồ Amazfit Balance 2</h1><p>Bản xem thử 480×480, đúng kích thước màn hình thật. Số liệu là số mẫu.</p>
+<section><h2>Ảnh nền</h2><p>Bấm hoặc thả ảnh vào từng ô, giống trang tạo mã QR. Ảnh chỉ mở trong trình duyệt này, không gửi đi đâu.</p>
+<div class="anh3" id="anh3"></div><input type="file" id="file" accept="image/*" hidden>
+<div id="crop" hidden><label><span id="cten"></span><input type="range" id="z" min="100" max="400" value="100" aria-label="Phóng to"></label><div class="row"><span id="gc"></span><select id="kieu" hidden aria-label="Kiểu hình AOD"><option value="net">Nét vẽ</option><option value="giu">Giữ nguyên</option><option value="mo">Làm mờ</option></select><button class="b" id="bo">Bỏ ảnh này</button></div></div><p id="aloi" role="status" style="color:#ff9d95;margin:8px 0 0"></p></section>
+<section><h2>Giờ trong ngày</h2><p>Kéo qua giờ mặt trời mọc (06:08) hoặc lặn (17:36), nền sẽ tự đổi.</p>
+<label>Giờ<input type="range" id="hour" min="0" max="1439"></label><label>Thứ<select id="wd"></select></label></section>
+<section><h2>Pin</h2><p id="bt"></p><label><span>Còn <b id="bn"></b></span><input type="range" id="bv" min="0" max="100"></label>
+<div class="row"><button class="b" id="sv">Chế độ tiết kiệm pin</button></div></section>
+<section><h2>Thông báo và trạng thái</h2><p>Bấm để xem thử. Dấu thông báo mới do hệ thống đồng hồ tự vẽ, hình ở đây chỉ mô phỏng. Hai icon còn lại do mặt đồng hồ vẽ, chỉ hiện khi cần.</p><div class="row" id="stt"></div></section>
+<section id="slots"><h2>Ô thông tin</h2><label>Số liệu<select id="dc"><option value="norm">Số mẫu bình thường</option><option value="max">Số dài nhất có thể gặp</option><option value="none">Chưa có dữ liệu</option></select></label><p id="sl"></p><div class="opts" id="opts"></div></section>
+<section><h2>Dời vị trí</h2><p>Bật lên rồi kéo từng mục trên mặt đồng hồ lớn. Xong bấm sao chép và dán lại cho Claude.</p>
+<div class="row"><button class="b" id="drag">Kéo để dời</button><button class="b" id="copy">Sao chép layout</button><button class="b" id="reset">Về mặc định</button></div><p id="msg" role="status" style="margin-top:8px"></p></section>
+</aside></main>
+<script>
+const IMG=/*IMAGES*/{};
+const F=(c,d)=>`<svg viewBox="0 0 24 24" fill="currentColor" style="color:${c}">${d}</svg>`,O=(c,d)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="color:${c}">${d}</svg>`;
+const P=d=>`<path d="${d}"/>`;
+const SUN='M3 17h1m16 0h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7m-9.7 5.7a4 4 0 0 1 8 0M3 21h18';
+const T={
+ step:['Số bước','8670',F('#7fe3a4',P('M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0')+P('M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0'))],
+ heart:['Nhịp tim','86',F('#ff6f78',P('M6.979 3.074a6 6 0 0 1 4.988 1.425l.037 .033l.034 -.03a6 6 0 0 1 4.733 -1.44l.246 .036a6 6 0 0 1 3.364 10.008l-.18 .185l-.048 .041l-7.45 7.379a1 1 0 0 1 -1.313 .082l-.094 -.082l-7.493 -7.422a6 6 0 0 1 3.176 -10.215z'))],
+ cal:['Kcal','280',F('#ff9d52',P('M10 2c0 -.88 1.056 -1.331 1.692 -.722c1.958 1.876 3.096 5.995 1.75 9.12l-.08 .174l.012 .003c.625 .133 1.203 -.43 2.303 -2.173l.14 -.224a1 1 0 0 1 1.582 -.153c1.334 1.435 2.601 4.377 2.601 6.27c0 4.265 -3.591 7.705 -8 7.705s-8 -3.44 -8 -7.706c0 -2.252 1.022 -4.716 2.632 -6.301l.605 -.589c.241 -.236 .434 -.43 .618 -.624c1.43 -1.512 2.145 -2.924 2.145 -4.78'))],
+ temp:['Nhiệt độ','31°',O('#ff927c',P('M10 13.5a4 4 0 1 0 4 0v-8.5a2 2 0 0 0 -4 0v8.5')+P('M10 9h4'))],
+ uv:['Chỉ số UV','4',O('#ffd35c','<circle cx="12" cy="12" r="4" fill="currentColor"/>'+P('M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7'))],
+ rise:['Mặt trời mọc','06:08',O('#ffc76b',P(SUN)+P('M12 9v-6l3 3m-6 0l3 -3'))],
+ set:['Mặt trời lặn','17:36',O('#ff9a7d',P(SUN)+P('M12 3v6l3 -3m-6 0l3 3'))],
+ bat:['Pin','75%',O('#a9e57c',P('M6 7h11a2 2 0 0 1 2 2v.5a.5 .5 0 0 0 .5 .5a.5 .5 0 0 1 .5 .5v3a.5 .5 0 0 1 -.5 .5a.5 .5 0 0 0 -.5 .5v.5a2 2 0 0 1 -2 2h-11a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2M7 10v4M10 10v4M13 10v4'))],
+ hum:['Độ ẩm','42%',O('#7cc8ff',P('M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546'))]};
+const ST={off:['Mất kết nối điện thoại',O('#ff8078',P('M7.159 3.185c.256 -.119 .54 -.185 .841 -.185h8a2 2 0 0 1 2 2v9m0 4v1a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-13M11 4h2M3 3l18 18M12 17v.01'))],
+ alarm:['Có đặt báo thức',O('#fff3d6',P('M5 13a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M12 10v3h2M7 4l-2.75 2M17 4l2.75 2'))],
+ msg:['Có thông báo mới',O('#ffffff',P('M4 6h16v12h-16zM4 7l8 6l8 -6'))]};
+const BAT='M6 7h11a2 2 0 0 1 2 2v.5a.5 .5 0 0 0 .5 .5a.5 .5 0 0 1 .5 .5v3a.5 .5 0 0 1 -.5 .5a.5 .5 0 0 0 -.5 .5v.5a2 2 0 0 1 -2 2h-11a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2';
+const LEAF='M5 21c.5 -4.5 2.5 -8 7 -10M9 18c6.218 0 10.5 -3.288 11 -12v-2h-4.014c-9 0 -11.986 4 -12 9c0 1 0 3 2 5h3z';
+// Màu = còn bao nhiêu pin. Hình = chế độ (viên pin / chiếc lá khi tiết kiệm pin).
+const batLv=p=>p>50?0:p>30?1:p>15?2:p>5?3:4,BC=['#a9e57c','#a9e57c','#ffbf47','#ff6259','#ffffff'];
+const batIcon=()=>{const l=batLv(batt);return O(BC[l]+(saver?'':';transform:scale(1.32)'),saver?P(LEAF):P(BAT+['M7 10v4M10 10v4M13 10v4','M7 10v4M10 10v4','M7 10v4','M11.5 9.6v2.4M11.5 14.4v.01','M11.5 9.6v2.4M11.5 14.4v.01'][l]))};
+const MAXV={step:'99999',heart:'188',cal:'9999',temp:'-12°',uv:'11',rise:'06:08',set:'17:36',hum:'100%'},NOV={step:'0',heart:'--',cal:'0',temp:'--',uv:'--',rise:'--:--',set:'--:--',hum:'--'};
+const val=t=>t=='bat'?batt+'%':t=='heart'&&saver?'--':dc=='max'?MAXV[t]:dc=='none'?NOV[t]:T[t][1];
+const ico=t=>t=='bat'?batIcon():T[t][2],bcls=t=>t=='bat'?'b'+batLv(batt):'';
+const WD=['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY'];
+const DEF={pos:{date:[240,50],time:[240,99],s1:[67,195],s2:[413,195],s3:[127,341],s4:[240,341],s5:[353,341],s6:[147,404],s7:[240,404],s8:[333,404],aodrow:[240,412],off:[92,90],alarm:[78,126]},
+ slot:{s1:'temp',s2:'uv',s3:'step',s4:'heart',s5:'cal',s6:'rise',s7:'bat',s8:'set'}};
+const SN={s1:'trái',s2:'phải',s3:'hàng 1 – trái',s4:'hàng 1 – giữa',s5:'hàng 1 – phải',s6:'hàng 2 – trái',s7:'hàng 2 – giữa',s8:'hàng 2 – phải'};
+const N=480;/*XU_LY_ANH*/
+let L=structuredClone(DEF),mode='day',min=609,wd=0,sel='s3',drag=false,batt=75,saver=false,dc='norm',st={msg:false,off:false,alarm:false};
+const PH={sang:['Ban ngày','day'],toi:['Ban đêm','night'],aod:['AOD','aod']};for(const k in PH)PH[k]={k,ten:PH[k][0],md:PH[k][1],im:null,x:.5,y:.5,r:{value:100},url:null,kieu:'net'};
+// Ô trống: ban đêm tự làm tối từ ảnh ban ngày; AOD chỉ còn giờ và số liệu nếu ảnh ban ngày đã đổi.
+const nenCua=v=>PH[{day:'sang',night:'toi',aod:'aod'}[v]].url||(v=='aod'&&PH.sang.im?'':IMG[v]);
+const $=i=>document.getElementById(i),hm=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),isDay=m=>m>=368&&m<1056;
+function face(md,m){
+ const sky=isDay(m)?'day':'night',cls=md=='aod'?'aod':md=='edit'?sky+' edit':sky,at=(k,c,h,x='')=>`<div class="it ${c}" data-k="${k}" style="left:${L.pos[k][0]}px;top:${L.pos[k][1]}px" ${x}>${h}</div>`;
+ const nen=nenCua(md=='aod'?'aod':sky),bg=(nen?`<img class="bg" alt="" draggable="false" src="${nen}">`:'')+(md=='aod'?'':'<div class="sh"></div>');
+ let h=bg;
+ if(md!='edit')h+=at('date','date',`<b>${WD[wd]}</b>28/12/2026`)+at('time','time',hm(m));
+ if(md=='aod')h+=at('aodrow','aodrow',['step','heart','bat'].map(t=>`<span class="${bcls(t)}">${ico(t)}${val(t)}</span>`).join(''));
+ else for(const k in L.slot){const t=T[L.slot[k]];h+=at(k,`slot ${bcls(L.slot[k])} ${k>'s5'?'n':''} ${md=='edit'&&k==sel?'on':''}`,ico(L.slot[k])+`<span>${val(L.slot[k])}</span>`,md=='edit'?`role="button" tabindex="0" aria-label="Ô ${SN[k]}: ${t[0]}"`:'')}
+ if(md!='edit'){for(const k of['off','alarm'])if(st[k]&&!(md=='aod'&&k=='alarm'))h+=at(k,'st',ST[k][1]);if(st.msg&&md!='aod')h+=`<div class="sys">${ST.msg[1]}</div>`}
+ return `<div class="face ${cls}">${h}</div>`}
+const MODES=[['day','Ban ngày'],['night','Ban đêm'],['edit','Chỉnh sửa trên đồng hồ'],['aod','Màn hình luôn bật']];
+function fit(){document.querySelectorAll('.wrap').forEach(w=>{w.firstElementChild.style.transform=`scale(${w.clientWidth/480})`})}
+function draw(){
+ $('big').innerHTML=face(mode,min);$('big').classList.toggle('drag',drag);
+ $('thumbs').innerHTML=MODES.map(([k,n])=>`<button data-m="${k}" aria-pressed="${k==mode}"><div class="wrap">${face(k,k=='night'?(isDay(min)?1230:min):(isDay(min)?min:609))}</div>${n}</button>`).join('');
+ $('hour').value=min;$('drag').classList.toggle('on',drag);
+ const ed=mode=='edit';$('sl').textContent=ed?`Đang chọn ô ${SN[sel]}. Bấm ô khác trên mặt đồng hồ để đổi.`:'Bấm “Chỉnh sửa trên đồng hồ” để đổi thông tin từng ô.';
+ $('opts').innerHTML=ed?Object.entries(T).map(([k,t])=>`<button class="b ${L.slot[sel]==k?'on':''}" data-t="${k}">${t[2]}${t[0]}</button>`).join(''):'';
+ $('stt').innerHTML=Object.entries(ST).map(([k,t])=>`<button class="b ${st[k]?'on':''}" aria-pressed="${st[k]}" data-s="${k}">${t[0]}</button>`).join('');
+ $('bv').value=batt;$('bn').textContent=batt+'%';$('sv').classList.toggle('on',saver);$('sv').setAttribute('aria-pressed',saver);$('dc').value=dc;
+ $('bt').textContent=['Trên 50%: xanh lá, 3 vạch.','31–50%: xanh lá, 2 vạch.','16–30%: vàng cam, 1 vạch.','6–15%: đỏ, dấu chấm than.','5% trở xuống: nền đỏ đặc.'][batLv(batt)]+(saver?' Tiết kiệm pin: đổi sang hình chiếc lá, ô nhịp tim hiện “--”. Bản cài trên đồng hồ chưa có hình chiếc lá này.':'');
+ veAnh();fit()}
+$('wd').innerHTML=WD.map((w,i)=>`<option value="${i}">${w}</option>`).join('');$('wd').onchange=e=>{wd=+e.target.value;draw()};
+$('hour').oninput=e=>{min=+e.target.value;if(mode=='day'||mode=='night')mode=isDay(min)?'day':'night';draw()};
+$('thumbs').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;if(mode=='day'&&!isDay(min))min=609;if(mode=='night'&&isDay(min))min=1230;draw()};
+$('stt').onclick=e=>{const b=e.target.closest('[data-s]');if(b){st[b.dataset.s]=!st[b.dataset.s];if(mode=='edit')mode='day';draw()}};
+$('bv').oninput=e=>{batt=+e.target.value;draw()};$('sv').onclick=()=>{saver=!saver;draw()};$('dc').onchange=e=>{dc=e.target.value;draw()};
+$('opts').onclick=e=>{const b=e.target.closest('[data-t]');if(b){L.slot[sel]=b.dataset.t;draw()}};
+const pick=t=>{const s=t.closest('.slot');if(s&&mode=='edit'){sel=s.dataset.k;draw()}};
+$('big').onclick=e=>{if(!drag)pick(e.target)};$('big').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(e.target)}};
+$('big').onpointerdown=e=>{const it=drag&&e.target.closest('.it');if(!it)return;e.preventDefault();const k=it.dataset.k,s=480/$('big').clientWidth,[x,y]=L.pos[k],X=e.clientX,Y=e.clientY;
+ const mv=v=>{L.pos[k]=[Math.round(x+(v.clientX-X)*s),Math.round(y+(v.clientY-Y)*s)];it.style.left=L.pos[k][0]+'px';it.style.top=L.pos[k][1]+'px'},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);draw()};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)};
+$('drag').onclick=()=>{drag=!drag;draw()};$('reset').onclick=()=>{L=structuredClone(DEF);draw();$('msg').textContent='Đã về layout mặc định.'};
+$('copy').onclick=async()=>{const t='LAYOUT '+JSON.stringify(L);try{await navigator.clipboard.writeText(t);$('msg').textContent='Đã sao chép. Dán vào khung chat với Claude là được.'}catch{$('msg').textContent=t}};
+let chonO='sang';
+function dung(){const S=PH.sang,T=PH.toi,A=PH.aod,c=S.im&&cat(S),j=x=>x?x.toDataURL('image/jpeg',.93):null;S.cv=c;T.cv=T.im?cat(T):c?toiHoa(c):null;A.cv=A.im?lamAod(cat(A),A.kieu):null;for(const k in PH)PH[k].url=j(PH[k].cv);draw()}
+function veAnh(){for(const k in PH){const o=PH[k],b=$('anh3').querySelector(`[data-k=${k}]`),g=b.querySelector('canvas').getContext('2d');b.classList.toggle('on',chonO==k);b.querySelector('small').textContent=o.im?'Ảnh của bạn':k=='sang'||!PH.sang.im?'Mặc định':k=='toi'?'Tự làm tối':'Chỉ số liệu';g.fillStyle='#000';g.fillRect(0,0,160,160);const v=o.cv||(k=='aod'&&PH.sang.im?null:o.goc);if(v)g.drawImage(v,0,0,160,160)}
+ const o=PH[chonO];$('crop').hidden=!o.im;if(o.im){$('cten').textContent='Phóng to';$('z').value=o.r.value;$('kieu').hidden=chonO!='aod';$('kieu').value=o.kieu;$('gc').textContent=chonO=='aod'?`Hình chiếm ${(sangBao(o.cv)*100).toFixed(0)}% màn hình, nên dưới 6%.`:'Kéo ảnh trên mặt đồng hồ lớn để căn.'}
+ $('big').classList.toggle('keoanh',!drag&&!!oAnh())}
+const oAnh=()=>Object.values(PH).find(o=>o.md==mode&&o.im);
+$('anh3').innerHTML=Object.values(PH).map(o=>`<button data-k="${o.k}" aria-label="Chọn ảnh ${o.ten}"><canvas width="160" height="160"></canvas>${o.ten}<small></small></button>`).join('');
+const xem=o=>{chonO=o.k;mode=o.md;if(mode=='day'&&!isDay(min))min=609;if(mode=='night'&&isDay(min))min=1230};
+async function nap(o,f){if(!f)return;let b;try{b=await createImageBitmap(f,{imageOrientation:'from-image'})}catch{return $('aloi').textContent='Không mở được tệp này. Hãy dùng ảnh JPG, PNG hoặc WebP.'}
+ $('aloi').textContent='';o.im=b;o.x=o.y=.5;o.r.value=100;if(o.k=='aod')o.kieu=sangBao(cat(o))<.12?'giu':'net';xem(o);dung()}
+$('anh3').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const o=PH[b.dataset.k],cu=chonO==o.k&&mode==o.md;xem(o);draw();if(!o.im||cu){$('file').value='';$('file').click()}};
+$('file').onchange=e=>nap(PH[chonO],e.target.files[0]);
+$('anh3').ondragover=e=>{e.preventDefault();$('anh3').querySelectorAll('button').forEach(b=>b.classList.toggle('keo',b.contains(e.target)))};$('anh3').ondragleave=()=>$('anh3').querySelectorAll('.keo').forEach(b=>b.classList.remove('keo'));
+$('anh3').ondrop=e=>{const b=e.target.closest('[data-k]');$('anh3').ondragleave();if(b)nap(PH[b.dataset.k],e.dataTransfer.files[0])};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault());
+$('z').oninput=e=>{PH[chonO].r.value=+e.target.value;dung()};$('kieu').onchange=e=>{PH.aod.kieu=e.target.value;dung()};$('bo').onclick=()=>{PH[chonO].im=null;dung()};
+$('big').addEventListener('pointerdown',e=>{const o=!drag&&oAnh();if(!o||e.button)return;e.preventDefault();chonO=o.k;let X=e.clientX,Y=e.clientY,cho=0;const s=480/$('big').clientWidth,mv=v=>{doi(o,(v.clientX-X)*s,(v.clientY-Y)*s);X=v.clientX;Y=v.clientY;if(!cho)cho=requestAnimationFrame(()=>{cho=0;dung()})},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
+for(const k in PH){const i=new Image;i.onload=()=>{PH[k].goc=i;veAnh()};i.src=IMG[PH[k].md]}
+if(location.search.includes('status'))st={msg:true,off:true,alarm:true};
+if(location.search.includes('sheet'))document.body.classList.add('sheet');
+addEventListener('resize',fit);draw();
+if(location.search.includes('pin')){const C=[[100,0,'100%'],[45,0,'31–50%'],[25,0,'16–30%'],[12,0,'6–15%'],[4,0,'Từ 5% trở xuống'],[45,1,'Tiết kiệm pin, còn 45%'],[25,1,'Tiết kiệm pin, còn 25%'],[12,1,'Tiết kiệm pin, còn 12%']];
+ document.body.innerHTML='<div style="display:grid;grid-template-columns:repeat(2,480px);gap:22px 30px;padding:28px;justify-content:center">'+C.map(([p,s,n],i)=>{batt=p;saver=!!s;return `<div><div style="position:relative;width:480px;height:150px;overflow:hidden;border-radius:16px"><div style="position:absolute;top:-300px">${face(i%4>1?'night':'day',i%4>1?1230:609)}</div></div><div style="font:700 19px Nunito;margin-top:8px;text-align:center">${n}</div></div>`}).join('')+'</div>'}
+</script></body></html>

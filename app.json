@@ -1,0 +1,31 @@
+{
+  "configVersion": "v2",
+  "app": {
+    "appId": 28126,
+    "appName": "Hai Dua",
+    "appType": "watchface",
+    "version": { "code": 3, "name": "1.0.2" },
+    "icon": "images/preview.png",
+    "vender": "personal",
+    "description": "Photo watch face with day and night backgrounds"
+  },
+  "permissions": [],
+  "runtime": {
+    "apiVersion": { "compatible": "1.0.0", "target": "1.0.1", "minVersion": "1.0.0" }
+  },
+  "targets": {
+    "balance-2": {
+      "module": {
+        "watchface": { "path": "watchface/index", "main": 1, "editable": 1, "lockscreen": 1 }
+      },
+      "platforms": [
+        { "name": "balance-2", "deviceSource": 9568512 },
+        { "name": "balance-2", "deviceSource": 9568513 },
+        { "name": "balance-2", "deviceSource": 9568515 }
+      ],
+      "designWidth": 480
+    }
+  },
+  "i18n": { "en-US": { "appName": "Hai Dua" } },
+  "defaultLanguage": "en-US"
+}
