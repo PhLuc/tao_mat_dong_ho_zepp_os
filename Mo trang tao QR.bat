@@ -19,7 +19,9 @@ goto du
 if not exist "package.json" goto thieu
 where npm >nul 2>nul || goto thieunode
 echo Lan dau mo: dang tai thu vien, co the mat vai phut. Dung dong cua so nay...
-call npm ci --ignore-scripts --no-audit --no-fund || goto hong
+call npm ci --ignore-scripts --no-audit --no-fund
+if not exist "node_modules\@zeppos\zeus-cli\bin\main.js" call npm install --ignore-scripts --no-audit --no-fund
+if not exist "node_modules\@zeppos\zeus-cli\bin\main.js" goto hong
 
 :du
 for /d %%d in ("chuong-trinh\tam*") do rmdir /s /q "%%d" >nul 2>nul
