@@ -123,12 +123,18 @@ async function tao(d) {
 
 const THIET_BI = JSON.parse(fs.readFileSync(path.join(__dirname, 'thiet-bi.json'), 'utf8'))
 const KICH_CO = JSON.parse(fs.readFileSync(path.join(__dirname, 'kich-co.json'), 'utf8'))
-const TEP = { '/': 'index.html', '/kich-co.json': 'kich-co.json', '/thiet-bi.json': 'thiet-bi.json' }
+const TEP = { '/': 'index.html', '/xem-thu.js': 'xem-thu.js', '/kich-co.json': 'kich-co.json', '/thiet-bi.json': 'thiet-bi.json' }
 for (const { ma } of KICH_CO) {
   for (const t of ['sang', 'toi', 'aod']) TEP[`/mac-dinh/${ma}/${t}.png`] = `mac-dinh/${ma}/${t}.png`
   for (const t of ['', '-aod']) TEP[`/lop-phu/${ma}${t}.png`] = `lop-phu/${ma}${t}.png`
   TEP[`/matna/${ma}.png`] = `../assets/${ma}/images/sua/matna100.png`
+  // cho phần xem thử: ảnh và code thật của mặt đồng hồ
+  for (const bo of fs.readdirSync(path.join(GOC, 'assets', ma, 'images'), { withFileTypes: true })) {
+    if (bo.isDirectory()) for (const f of fs.readdirSync(path.join(GOC, 'assets', ma, 'images', bo.name))) if (/^\w+\.png$/.test(f)) TEP[`/mat/anh/${ma}/${bo.name}/${f}`] = `../assets/${ma}/images/${bo.name}/${f}`
+  }
+  for (const b of ['00', '01', '10', '11']) TEP[`/mat/${b}/${ma}/kich-thuoc`] = `../watchface/${ma}/kich-thuoc.js`
 }
+for (const b of ['00', '01', '10', '11']) for (const f of ['chung', 'logic']) TEP[`/mat/${b}/${f}`] = `../watchface/${f}.js`
 const may = http.createServer(async (q, r) => {
   const gui = (ma, d, loai = 'application/json; charset=utf-8') => { r.writeHead(ma, { 'Content-Type': loai, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" }); r.end(Buffer.isBuffer(d) ? d : JSON.stringify(d)) }
   // chỉ nhận lệnh từ chính trang này, web khác không gọi được
@@ -138,8 +144,10 @@ const may = http.createServer(async (q, r) => {
     if (q.method === 'GET') {
       if (q.url === '/trang-thai') return gui(200, await trangThai())
       if (q.url === '/buoc') return gui(200, viec)
+      const tuy = /^\/mat\/([01])([01])\/tuy-chon$/.exec(q.url)
+      if (tuy) return gui(200, Buffer.from(`export const BAN_DEM = ${tuy[1] === '1'}\nexport const AOD = ${tuy[2] === '1'}\n`), 'text/javascript; charset=utf-8')
       const f = TEP[q.url]
-      return f ? gui(200, fs.readFileSync(path.join(__dirname, f)), { html: 'text/html; charset=utf-8', json: 'application/json; charset=utf-8' }[f.split('.').pop()] || 'image/png') : gui(404, { loi: 'không có' })
+      return f ? gui(200, fs.readFileSync(path.join(__dirname, f)), { html: 'text/html; charset=utf-8', json: 'application/json; charset=utf-8', js: 'text/javascript; charset=utf-8' }[f.split('.').pop()] || 'image/png') : gui(404, { loi: 'không có' })
     }
     if (q.headers['x-trang'] !== 'mat-dong-ho') return gui(403, { loi: 'cấm' })
     const phan = []; let n = 0

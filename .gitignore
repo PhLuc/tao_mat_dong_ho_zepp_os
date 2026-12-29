@@ -2,6 +2,7 @@
 node_modules/
 dist/
 chia-se/*.zip
+chia-se/Tao-mat-dong-ho*/
 chia-se/*.tar.gz
 *.zab
 *.log

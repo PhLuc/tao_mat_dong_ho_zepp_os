@@ -65,9 +65,11 @@ Cần Windows 10/11 64-bit, [Node.js](https://nodejs.org) 20.19, 22.12 hoặc m�
 
 Mã dùng được 7 ngày. Mặt có ảnh riêng được cài song song với mặt mặc định; mặt ảnh riêng tạo sau sẽ thay mặt ảnh riêng tạo trước. Mặt cài bằng QR không hiện trong mục "Của tôi" của cửa hàng Zepp.
 
-## Xem và chỉnh layout
+## Xem thử layout
 
-Mở `thiet-ke/xem-thu-layout.html` bằng trình duyệt để xem thử giờ, mức pin, trạng thái, ảnh nền và kéo dời vị trí. Trang này chỉ để xem: vị trí kéo ở đây không tự đưa vào mặt đồng hồ.
+Lăn xuống cuối trang tạo mã QR có phần **Xem thử layout**: đúng ảnh, đồng hồ và lựa chọn đang có, xem được ban ngày, ban đêm, chỉnh sửa, AOD, các mức pin. Phần này chạy chính code trong `watchface/` nên hiện giống khi cài.
+
+Muốn thử dời vị trí các ô thì mở `thiet-ke/xem-thu-layout.html` bằng trình duyệt để xem thử giờ, mức pin, trạng thái, ảnh nền và kéo dời vị trí. Trang này chỉ để xem: vị trí kéo ở đây không tự đưa vào mặt đồng hồ.
 
 ## Dành cho người sửa code
 
