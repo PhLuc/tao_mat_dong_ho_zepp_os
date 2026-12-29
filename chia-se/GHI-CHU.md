@@ -15,4 +15,4 @@ Máy cần Windows 10/11 64-bit và có mạng. Không phải cài Node.js hay P
 - Xem thử layout ngay trên trang, chọn hoặc ẩn từng ô thông tin.
 - Đặt tên riêng cho mặt đồng hồ.
 
-Các cỡ ngoài Balance 2 mới thử trên đồng hồ giả lập. Gặp lỗi thì báo ở [Issues](https://github.com/PhLuc/tao_mat_dong_ho_zepp_os/issues), kèm tên đồng hồ và ảnh chụp.
+Bản đầu đã chạy trên Balance 2 thật. Các cỡ khác và những phần thêm trong bản này mới thử trên đồng hồ giả lập. Gặp lỗi thì báo ở [Issues](https://github.com/PhLuc/tao_mat_dong_ho_zepp_os/issues), kèm tên đồng hồ và ảnh chụp.

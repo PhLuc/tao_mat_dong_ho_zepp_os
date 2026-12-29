@@ -2,6 +2,10 @@
 
 Mặt đồng hồ cho **đồng hồ Amazfit chạy Zepp OS**, kèm một trang chạy trên máy tính: chọn đồng hồ, thả ảnh vào, xem thử, bấm nút là ra mã QR để cài bằng app Zepp. Không cần biết lập trình.
 
+### [⬇ Tải về cho Windows](https://github.com/PhLuc/tao_mat_dong_ho_zepp_os/releases/latest/download/Tao-mat-dong-ho.zip)
+
+Khoảng 75 MB, giải nén là chạy, không phải cài thêm gì. Xem [cách dùng](#bắt-đầu) · [các bản đã phát hành](https://github.com/PhLuc/tao_mat_dong_ho_zepp_os/releases/latest).
+
 ![Ban ngày, ban đêm, chỉnh sửa và màn hình luôn bật](docs/xem-truoc.jpg)
 
 ## Có gì
@@ -36,17 +40,27 @@ Bản đầu đã chạy trên Balance 2 thật. Các cỡ khác và những ph�
 
 ## Bắt đầu
 
-Cần Windows 10/11 64-bit, [Node.js](https://nodejs.org) 20.19, 22.12 hoặc mới hơn (đã thử với 20.19, 22.12 và 24) và tài khoản Zepp.
+Cần Windows 10/11 64-bit, có mạng và tài khoản Zepp.
 
-1. Tải source về:
-   ```
-   git clone https://github.com/PhLuc/tao_mat_dong_ho_zepp_os.git
-   ```
-2. Bấm đúp **`Mo trang tao QR.bat`**. Lần đầu nó tự tải thư viện, đợi vài phút.
+1. [Tải `Tao-mat-dong-ho.zip`](https://github.com/PhLuc/tao_mat_dong_ho_zepp_os/releases/latest/download/Tao-mat-dong-ho.zip), bấm chuột phải → **Extract All**. Đừng mở thẳng từ trong file nén.
+2. Bấm đúp **`Mo trang tao QR.bat`**. Nếu Windows cảnh báo: **More info → Run anyway**. Lần đầu đợi 1–2 phút.
 3. Bấm **Đăng nhập Zepp**, dùng đúng tài khoản đang dùng trong app Zepp trên điện thoại.
 4. Chọn đúng đồng hồ của bạn, thả ảnh vào các ô, kéo và phóng to để số không che mặt người.
 5. Lăn xuống **Xem thử layout** để xem trước. Muốn đổi hay ẩn ô nào thì bấm **Chỉnh sửa**.
 6. Bấm **Tạo mã QR**. Dùng xong thì đóng cửa sổ màu đen.
+
+<details>
+<summary>Chạy từ source thay vì file zip</summary>
+
+Cần thêm [Node.js](https://nodejs.org) 20.19, 22.12 hoặc mới hơn (đã thử với 20.19, 22.12 và 24).
+
+```
+git clone https://github.com/PhLuc/tao_mat_dong_ho_zepp_os.git
+```
+
+Bấm đúp **`Mo trang tao QR.bat`**. Lần đầu nó tự tải thư viện, đợi vài phút.
+
+</details>
 
 ![Trang tạo mã QR](docs/trang-tao-qr.jpg)
 
@@ -84,7 +98,8 @@ Phần **Xem thử layout** ở cuối trang tạo mã QR chạy chính code tro
 | `trang-tao-qr/` | Trang thả ảnh và máy chủ nhỏ chạy trên máy (`127.0.0.1`) |
 | `thiet-ke/` | Công cụ tạo ảnh số, icon, nền. `xem-thu-layout.html` để thử kéo dời vị trí các ô, chỉ để xem |
 | `thu-nghiem/` | Phép thử và đồng hồ giả lập đơn giản |
-| `chia-se/` | Công cụ đóng bản gửi cho người khác |
+| `chia-se/` | Công cụ đóng bản gửi cho người khác, ghi chú phát hành |
+| `.github/workflows/` | Tự đóng gói và đăng lên Releases |
 
 ```
 npm ci --ignore-scripts               # cài công cụ của Zepp
@@ -113,7 +128,18 @@ Bố cục từng cỡ nằm ở `thiet-ke/tools/bo_cuc.py`. Có đồng hồ m�
 python -X utf8 chia-se/dong-goi.py
 ```
 
-Gửi cả file `chia-se/Tao-mat-dong-ho.zip`, đừng gửi riêng file `.bat`.
+Gửi cả file `chia-se/Tao-mat-dong-ho.zip`, đừng gửi riêng file `.bat`. Thử file đó như trên máy chưa cài gì, không gửi gì lên Zepp:
+
+```
+python -X utf8 thu-nghiem/ban-chia-se.py
+```
+
+**Phát hành bản mới:** sửa `chia-se/GHI-CHU.md`, rồi đẩy một tag. GitHub tự chạy phép thử, đóng gói và đăng lên Releases.
+
+```
+git tag v2.0.1
+git push origin v2.0.1
+```
 
 `make_backgrounds.py` và `make_aod.py` dùng để tách nền và vẽ nét cho riêng ảnh mặc định. Hai công cụ này cần ảnh gốc, không có trong repo.
 
