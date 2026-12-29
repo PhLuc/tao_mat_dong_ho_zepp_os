@@ -16,10 +16,12 @@ export const SO_LIEU = {
   trong: { STEP: 0, HEART: null, CAL: 0, WEATHER_CURRENT: null, UVI: null, HUMIDITY: null, SUN_RISE: null, SUN_SET: null },
 }
 
-let luot = 0
-// Trả về danh sách ô { ma, x, y, w, h, loai, chon: [{ type, ten }] } để trang xử lý bấm chọn, hoặc null nếu đã có lượt vẽ mới hơn.
-export async function ve(canvas, { ma, dem, coAod, s, chon, layAnh }) {
-  const l = ++luot
+const luotVe = new WeakMap()
+// chiLop: chỉ vẽ giờ và số liệu trên nền trong suốt.
+// Trả về danh sách ô { ma, x, y, w, h, loai, chon: [{ type, ten, khoa }] } để trang xử lý bấm chọn, hoặc null nếu đã có lượt vẽ mới hơn.
+export async function ve(canvas, { ma, dem, coAod, s, chon, layAnh, chiLop }) {
+  const l = (luotVe.get(canvas) || 0) + 1
+  luotVe.set(canvas, l)
   const goc = `/mat/${dem ? 1 : 0}${coAod ? 1 : 0}`
   const [{ taoMat }, co] = await Promise.all([import(`${goc}/chung`), import(`${goc}/${ma}/kich-thuoc`)])
   const widgets = []
@@ -53,7 +55,7 @@ export async function ve(canvas, { ma, dem, coAod, s, chon, layAnh }) {
     if (type === 'WATCHFACE_EDIT_MASK') { mat = w.src; continue }
     if (type === 'WATCHFACE_EDIT_GROUP') {
       const loai = getProperty(), t = w.optional_types.find((q) => q.type === loai) || w.optional_types.find((q) => q.type === w.default_type), dangChon = chon === w.edit_id
-      o.push({ ma: w.edit_id, x: w.x, y: w.y, w: w.w, h: w.h, loai: t.type, chon: w.optional_types.map((q) => ({ type: q.type, ten: q.title_en })) })
+      o.push({ ma: w.edit_id, x: w.x, y: w.y, w: w.w, h: w.h, loai: t.type, chon: w.optional_types.map((q) => ({ type: q.type, ten: q.title_en, khoa: /(\w+)\.png$/.exec(q.preview)[1] })) })
       if (s.man !== 'sua') continue
       dat(t.preview, w.x, w.y); dat(dangChon ? w.select_image : w.un_select_image, w.x, w.y)
       if (dangChon) nhan = { p: w.tips_BG, x: w.x + w.tips_x, y: w.y + w.tips_y, chu: t.title_en }
@@ -75,11 +77,12 @@ export async function ve(canvas, { ma, dem, coAod, s, chon, layAnh }) {
   }
   if (s.man === 'sua') viec.unshift([mat, 0, 0])
   if (nhan) dat(nhan.p, nhan.x, nhan.y)
+  if (chiLop) for (let i = viec.length; i--; ) if (/nen\/(ngay|dem|aod)1/.test(viec[i][0])) viec.splice(i, 1)
   const anh = await Promise.all(viec.map(([p]) => layAnh(p.slice(7)) || taiAnh(`/mat/anh/${ma}/${p.slice(7)}`)))
-  if (l !== luot) return null
+  if (l !== luotVe.get(canvas)) return null
   canvas.width = W; canvas.height = H
   const g = canvas.getContext('2d')
-  g.fillStyle = '#000'; g.fillRect(0, 0, W, H)
+  if (!chiLop) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H) }
   viec.forEach(([, x, y], i) => anh[i] && g.drawImage(anh[i], x, y))
   if (nhan) { const [nw, nh] = SIZE.sua.nhan; g.fillStyle = '#000'; g.font = '600 18px "Segoe UI",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(nhan.chu, nhan.x + nw / 2, nhan.y + nh / 2) }
   canvas.dataset.loi = anh.filter((a) => !a).length

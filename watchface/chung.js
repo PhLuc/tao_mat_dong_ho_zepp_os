@@ -55,6 +55,8 @@ export function taoMat(co) {
   const SLOT_W = SIZE.sua.khung[0]
   const SLOT_H = SIZE.sua.khung[1]
   const k = (v) => Math.round(v * K)
+  // Bộ ô tự chọn lúc tạo mã có dãy mã riêng, để đồng hồ không áp lại lựa chọn đã nhớ của bản cài trước.
+  const EDIT_ID = co.EDIT_ID || 101
 
   return {
     onInit() {},
@@ -263,7 +265,7 @@ export function taoMat(co) {
         const fallback = indexOf(slot[1])
         const tipX = Math.min(Math.max(Math.round(cx - label[0] / 2), k(24)), W - k(24) - label[0])
         const group = make('edit ' + slot[0], 'WATCHFACE_EDIT_GROUP', {
-          edit_id: 101 + i,
+          edit_id: EDIT_ID + i,
           x: x,
           y: y,
           w: SLOT_W,

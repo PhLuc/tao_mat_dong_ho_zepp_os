@@ -9,7 +9,17 @@
    324
   ],
   "tren": 136,
-  "duoi": 385
+  "duoi": 385,
+  "o": [
+   "temp",
+   "uv",
+   "step",
+   "heart",
+   "cal",
+   "rise",
+   "bat",
+   "set"
+  ]
  },
  {
   "ma": "tron-466",
@@ -21,7 +31,17 @@
    314
   ],
   "tren": 132,
-  "duoi": 374
+  "duoi": 374,
+  "o": [
+   "temp",
+   "uv",
+   "step",
+   "heart",
+   "cal",
+   "rise",
+   "bat",
+   "set"
+  ]
  },
  {
   "ma": "tron-454",
@@ -33,7 +53,17 @@
    306
   ],
   "tren": 129,
-  "duoi": 364
+  "duoi": 364,
+  "o": [
+   "temp",
+   "uv",
+   "step",
+   "heart",
+   "cal",
+   "rise",
+   "bat",
+   "set"
+  ]
  },
  {
   "ma": "tron-416",
@@ -45,7 +75,17 @@
    280
   ],
   "tren": 118,
-  "duoi": 334
+  "duoi": 334,
+  "o": [
+   "temp",
+   "uv",
+   "step",
+   "heart",
+   "cal",
+   "rise",
+   "bat",
+   "set"
+  ]
  },
  {
   "ma": "tron-360",
@@ -57,7 +97,17 @@
    243
   ],
   "tren": 102,
-  "duoi": 289
+  "duoi": 289,
+  "o": [
+   "temp",
+   "uv",
+   "step",
+   "heart",
+   "cal",
+   "rise",
+   "bat",
+   "set"
+  ]
  },
  {
   "ma": "vuong-432x514",
@@ -69,7 +119,17 @@
    350
   ],
   "tren": 120,
-  "duoi": 437
+  "duoi": 437,
+  "o": [
+   "temp",
+   "uv",
+   "step",
+   "heart",
+   "cal",
+   "rise",
+   "bat",
+   "set"
+  ]
  },
  {
   "ma": "vuong-390x450",
@@ -81,7 +141,17 @@
    307
   ],
   "tren": 109,
-  "duoi": 381
+  "duoi": 381,
+  "o": [
+   "temp",
+   "uv",
+   "step",
+   "heart",
+   "cal",
+   "rise",
+   "bat",
+   "set"
+  ]
  },
  {
   "ma": "vuong-336x384",
@@ -93,7 +163,17 @@
    260
   ],
   "tren": 94,
-  "duoi": 324
+  "duoi": 324,
+  "o": [
+   "temp",
+   "uv",
+   "step",
+   "heart",
+   "cal",
+   "rise",
+   "bat",
+   "set"
+  ]
  },
  {
   "ma": "vuong-320x380",
@@ -105,7 +185,17 @@
    238
   ],
   "tren": 90,
-  "duoi": 323
+  "duoi": 323,
+  "o": [
+   "temp",
+   "uv",
+   "step",
+   "heart",
+   "cal",
+   "rise",
+   "bat",
+   "set"
+  ]
  },
  {
   "ma": "thanh-194x368",
@@ -117,6 +207,12 @@
    288
   ],
   "tren": 86,
-  "duoi": 301
+  "duoi": 301,
+  "o": [
+   "step",
+   "heart",
+   "temp",
+   "bat"
+  ]
  }
 ]

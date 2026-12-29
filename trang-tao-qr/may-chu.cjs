@@ -90,6 +90,15 @@ async function tao(d) {
       xoa('nen/aod1.png')
       fs.appendFileSync(path.join(tmp, 'watchface', ma, 'kich-thuoc.js'), 'export const AOD_ART = false\n')
     }
+    if (d.o !== undefined && d.o !== null) {
+      // các ô thông tin người dùng đã chọn ở phần xem thử
+      const k = path.join(tmp, 'watchface', ma, 'kich-thuoc.js'), nd = fs.readFileSync(k, 'utf8'), slots = JSON.parse(/export const SLOTS = (.*)/.exec(nd)[1])
+      if (!Array.isArray(d.o) || d.o.length !== slots.length || !d.o.every((x) => O_HOP_LE.includes(x))) throw new LoiGui('Lựa chọn ô không hợp lệ.')
+      if (d.o.some((x, i) => x !== slots[i][1])) {
+        d.o.forEach((x, i) => (slots[i][1] = x))
+        fs.writeFileSync(k, nd.replace(/export const SLOTS = .*/, () => 'export const SLOTS = ' + JSON.stringify(slots)) + `export const EDIT_ID = ${1000 + (crc32(Buffer.from(d.o.join())) % 9000) * 10}\n`)
+      }
+    }
     const app = JSON.parse(fs.readFileSync(path.join(GOC, 'app.json'), 'utf8'))
     app.targets = { [ma]: app.targets[ma] }
     app.targets[ma].module.watchface.lockscreen = coAod ? 1 : 0
@@ -121,6 +130,7 @@ async function tao(d) {
   }
 }
 
+const O_HOP_LE = ['step', 'heart', 'cal', 'temp', 'uv', 'rise', 'set', 'bat', 'hum', 'tat']
 const THIET_BI = JSON.parse(fs.readFileSync(path.join(__dirname, 'thiet-bi.json'), 'utf8'))
 const KICH_CO = JSON.parse(fs.readFileSync(path.join(__dirname, 'kich-co.json'), 'utf8'))
 const TEP = { '/': 'index.html', '/xem-thu.js': 'xem-thu.js', '/kich-co.json': 'kich-co.json', '/thiet-bi.json': 'thiet-bi.json' }

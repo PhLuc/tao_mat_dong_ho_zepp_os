@@ -67,7 +67,7 @@ Mã dùng được 7 ngày. Mặt có ảnh riêng được cài song song với
 
 ## Xem thử layout
 
-Lăn xuống cuối trang tạo mã QR có phần **Xem thử layout**: đúng ảnh, đồng hồ và lựa chọn đang có, xem được ban ngày, ban đêm, chỉnh sửa, AOD, các mức pin. Phần này chạy chính code trong `watchface/` nên hiện giống khi cài.
+Lăn xuống cuối trang tạo mã QR có phần **Xem thử layout**: đúng ảnh, đồng hồ và lựa chọn đang có, xem được ban ngày, ban đêm, chỉnh sửa, AOD, các mức pin. Ở chế độ **Chỉnh sửa**, bấm một ô rồi đổi thông tin hoặc tắt ô đó; các ô đã chọn sẽ đi theo mã QR, sau khi cài vẫn đổi lại được trên đồng hồ. Phần này chạy chính code trong `watchface/` nên hiện giống khi cài.
 
 Muốn thử dời vị trí các ô thì mở `thiet-ke/xem-thu-layout.html` bằng trình duyệt để xem thử giờ, mức pin, trạng thái, ảnh nền và kéo dời vị trí. Trang này chỉ để xem: vị trí kéo ở đây không tự đưa vào mặt đồng hồ.
 

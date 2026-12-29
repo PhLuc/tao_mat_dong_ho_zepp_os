@@ -108,6 +108,6 @@ for ma, c in CO.items():
     os.makedirs(f'../watchface/{ma}', exist_ok=True); o = lambda t, v: f'export const {t} = {json.dumps(v)}\n'
     open(f'../watchface/{ma}/kich-thuoc.js', 'w', encoding='utf8', newline='\n').write('// Tự sinh bởi thiet-ke/tools/xuat_anh_dong_ho.py - đừng sửa tay\n' + o('W', W) + o('H', H) + o('K', round(k, 5)) + o('POS', pos) + o('SLOTS', c['o']) + o('SIZE', size) + o('WEEK_W', week))
     open(f'../watchface/{ma}/index.js', 'w', encoding='utf8', newline='\n').write("import * as co from './kich-thuoc'\nimport { taoMat } from '../chung'\n\nWatchFace(taoMat(co))\n")
-    kich_co.append(dict(ma=ma, W=W, H=H, bo=c['bo'], nho=ANH_NHO[ma], tren=pos['time'][1] + round(37 * c['kt']), duoi=pos['aodrow'][1] - round(27 * k)))
+    kich_co.append(dict(ma=ma, o=[t for _, t in c['o']], W=W, H=H, bo=c['bo'], nho=ANH_NHO[ma], tren=pos['time'][1] + round(37 * c['kt']), duoi=pos['aodrow'][1] - round(27 * k)))
     dl = [os.path.getsize(p) for p in glob.glob(f'{OUT}/**/*.png', recursive=True)]; tong += sum(dl); print(f'{ma}: {len(dl)} ảnh, {sum(dl)//1024} KB')
 json.dump(kich_co, open('../trang-tao-qr/kich-co.json', 'w', encoding='utf8'), indent=1); shutil.rmtree(tmp, ignore_errors=True); print(f'tổng {tong/1e6:.1f} MB')

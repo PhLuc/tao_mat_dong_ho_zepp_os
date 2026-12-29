@@ -12,7 +12,8 @@ TẠO MÃ QR
 3. Chọn ĐÚNG đồng hồ của bạn trong danh sách. Có thể đặt tên cho mặt đồng hồ.
 4. Thả ảnh vào 3 ô: ban ngày, ban đêm, AOD. Kéo và phóng to để số không che mặt người.
    Ban đêm và AOD có thể để trống, hoặc bỏ dấu tích để tắt hẳn.
-5. Bấm "Tạo mã QR".
+5. Muốn xem trước hoặc đổi các ô thông tin: lăn xuống phần "Xem thử layout", bấm "Chỉnh sửa".
+6. Bấm "Tạo mã QR".
 
 CÀI LÊN ĐỒNG HỒ
 1. App Zepp > trang đồng hồ của bạn > kéo xuống cuối > Developer Mode > Scan, quét mã.

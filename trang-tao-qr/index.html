@@ -27,13 +27,13 @@ ol{margin:0;padding-left:22px}li{margin:6px 0}.loi{color:#ff9d95;white-space:pre
 <div class="o3" id="o3"></div>
 <div class="duoi"><button class="chinh" id="tao">Tạo mã QR</button><div><p id="tk">Đang kiểm tra tài khoản Zepp… Lần đầu có thể mất 1–2 phút.</p><p id="tb" role="status"></p></div><button id="dn" style="margin-left:auto">Đổi tài khoản</button></div>
 <div id="kq" hidden><canvas id="qr" aria-label="Mã QR để quét bằng app Zepp"></canvas><div><h2 style="margin:0 0 6px;font-size:19px">Quét bằng app Zepp</h2><ol><li>Mở app Zepp, vào trang đồng hồ của bạn, kéo xuống cuối.</li><li>Chọn Developer Mode, rồi Scan.</li><li>Quét mã này và bấm Install.</li></ol><p style="margin-top:8px" id="han"></p><div class="nut" style="justify-content:flex-start"><button id="luu">Lưu ảnh mã QR</button></div></div></div>
-<section id="xt"><h2>Xem thử layout</h2><p>Dùng đúng ảnh, đồng hồ và lựa chọn ở trên. Số liệu là số mẫu, chỉ để xem, không ảnh hưởng tới mã QR.</p>
+<section id="xt"><h2>Xem thử layout</h2><p>Dùng đúng ảnh, đồng hồ và lựa chọn ở trên. Số liệu là số mẫu. Các ô bạn chọn ở chế độ <b>Chỉnh sửa</b> sẽ đi theo mã QR.</p>
 <div class="xt"><div class="xm"><canvas id="xc" tabindex="0" aria-label="Mặt đồng hồ xem thử"></canvas></div><div class="xd">
 <div class="nut" id="xman" style="justify-content:flex-start"></div>
 <label class="zoom"><span id="xgt"></span><input type="range" id="xg" min="0" max="1439"></label><label class="zoom"><span id="xpt"></span><input type="range" id="xp" min="0" max="100"></label>
 <label class="zoom"><span>Số liệu</span><select id="xs"><option value="thuong">Bình thường</option><option value="dai">Số dài nhất có thể gặp</option><option value="trong">Chưa có dữ liệu</option></select></label>
 <div class="nut" style="justify-content:flex-start"><button data-tt="DISCONNECT">Mất kết nối</button><button data-tt="CLOCK">Có báo thức</button></div>
-<div id="xo" hidden><p id="xot"></p><div class="nut" id="xol" style="justify-content:flex-start"></div></div><p class="gc" id="xgc"></p></div></div></section>
+<div id="xo" hidden><p id="xot"></p><div class="nut" id="xol" style="justify-content:flex-start"></div><div class="nut" style="justify-content:flex-start"><button id="xmd">Về ô mặc định</button></div></div><p class="gc" id="xgc"></p></div></div></section>
 </main><input type="file" id="tep" accept="image/*" hidden>
 <script>
 const $=i=>document.getElementById(i),O={sang:{ten:'☀ Ban ngày'},toi:{ten:'🌙 Ban đêm',tat:1},aod:{ten:'Màn hình luôn bật (AOD)',tat:1}},CO={};
@@ -83,16 +83,23 @@ function ve(){const S=O.sang,T=O.toi,A=O.aod;for(const k in O){const o=O[k];o.zo
  dat(A,A.im?lamAod(cat(A),A.sel.value):S.im?null:goc.aod);
  if(A.im){const n=sangBao(A.ra)*100;A.gc.textContent=n<.2?'Ảnh này không có nét nào rõ, AOD sẽ gần như chỉ còn giờ và số liệu.':`Hình chiếm ${n.toFixed(0)}% màn hình. `+(n>6?'Hơi sáng, sẽ tốn pin hơn. Chọn “Nét vẽ” để đỡ tốn.':'Mức này ổn cho pin.')}else A.gc.textContent=S.im?'Chỉ có giờ, ngày và số liệu trên nền đen.':'Đang dùng nét vẽ mặc định.';if(!T.cb.checked)T.gc.textContent='Cả ngày lẫn đêm đều dùng ảnh ban ngày.';if(!A.cb.checked)A.gc.textContent='Màn hình nghỉ sẽ tối hẳn, đỡ tốn pin.';$('kq').hidden=true;if($('tb').textContent=='Đã xong.')bao('');xemThu()}
 const goi=async(u,d)=>{let r;try{r=await fetch(u,{method:d?'POST':'GET',headers:{'X-Trang':'mat-dong-ho'},body:d&&JSON.stringify(d)})}catch{throw Error('Mất liên lạc với chương trình. Cửa sổ màu đen có thể đã bị đóng, hãy mở lại "Mo trang tao QR.bat".')}const j=await r.json();if(!r.ok||j.loi)throw Error(j.loi||'Lỗi '+r.status);return j};
-let vao=false,sanSang=false,dangTao=false;const capNut=()=>{$('tao').disabled=dangTao||!vao||!sanSang;$('dn').disabled=dangTao;document.querySelector('.tren').inert=$('o3').inert=dangTao;$('o3').style.opacity=dangTao?.6:''};const hienTk=t=>{vao=t.dangNhap;$('tk').textContent=vao?`Tài khoản Zepp: ${t.ten}. Phải trùng với tài khoản trong app Zepp trên điện thoại.`:'Chưa đăng nhập Zepp.';$('dn').textContent=vao?'Đổi tài khoản':'Đăng nhập Zepp';capNut()};
+let vao=false,sanSang=false,dangTao=false;const capNut=()=>{$('tao').disabled=dangTao||!vao||!sanSang;$('dn').disabled=dangTao;document.querySelector('.tren').inert=$('o3').inert=$('xo').inert=dangTao;$('o3').style.opacity=dangTao?.6:''};const hienTk=t=>{vao=t.dangNhap;$('tk').textContent=vao?`Tài khoản Zepp: ${t.ten}. Phải trùng với tài khoản trong app Zepp trên điện thoại.`:'Chưa đăng nhập Zepp.';$('dn').textContent=vao?'Đổi tài khoản':'Đăng nhập Zepp';capNut()};
 const khoa=b=>{dangTao=!!b;capNut()};
 $('dn').onclick=async()=>{khoa(1);bao('Trang đăng nhập Zepp đang mở ở thẻ khác. Đăng nhập xong thì quay lại đây.');try{hienTk(await goi('/dang-nhap',{}));bao(vao?'Đăng nhập xong.':'Chưa đăng nhập được, thử lại nhé.',!vao)}catch(e){bao(e.message,1)}khoa(0)};
 $('tao').onclick=async()=>{khoa(1);$('kq').hidden=true;bao('Bắt đầu…');const t=setInterval(async()=>{try{const b=(await goi('/buoc')).buoc;if(b)bao(b)}catch{}},700);
- try{const S=O.sang,T=O.toi,A=O.aod,r=await goi('/tao',(()=>{const n=S.im&&nen(S.ra,'sang');return{ma:KC.ma,mau:$('dh').value,ten:$('ten').value,dem:T.cb.checked,coAod:A.cb.checked,sang:n&&rgb(n),matna:n&&matna(n),daidien:n&&daidien(n),toi:T.cb.checked&&(T.im||S.im)?rgb(nen(T.ra,'toi')):null,aod:A.cb.checked&&A.im?rgb(A.ra):null}})());clearInterval(t);
+ try{const S=O.sang,T=O.toi,A=O.aod,r=await goi('/tao',(()=>{const n=S.im&&nen(S.ra,'sang');return{ma:KC.ma,o:oChon(),mau:$('dh').value,ten:$('ten').value,dem:T.cb.checked,coAod:A.cb.checked,sang:n&&rgb(n),matna:n&&matna(n),daidien:n&&daidien(n),toi:T.cb.checked&&(T.im||S.im)?rgb(nen(T.ra,'toi')):null,aod:A.cb.checked&&A.im?rgb(A.ra):null}})());clearInterval(t);
   const n=r.rows.length,c=$('qr'),z=8;c.width=c.height=(n+8)*z;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#000';r.rows.forEach((d,y)=>[...d].forEach((v,x)=>{if(v=='1')g.fillRect((x+4)*z,(y+4)*z,z,z)}));
   $('han').textContent='Mã dùng được đến '+new Date(Date.now()+7*864e5).toLocaleDateString('vi-VN')+'.'+(r.macDinh?'':' Mặt này cài riêng, không ghi đè mặt mặc định.');$('kq').hidden=false;bao('Đã xong.');$('kq').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){bao(e.message,1)}clearInterval(t);khoa(0)};
 // ---------- Xem thử layout: chạy code thật của mặt đồng hồ, xem xem-thu.js ----------
 const ngayNay=new Date(),XS={man:'thuong',hour:10,minute:9,day:ngayNay.getDate(),month:ngayNay.getMonth()+1,year:ngayNay.getFullYear(),week:ngayNay.getDay()||7,BATTERY:75,DISCONNECT:false,CLOCK:false,edit:{}};
 const TEN={Steps:'Bước chân','Heart rate':'Nhịp tim',Calories:'Kcal',Temperature:'Nhiệt độ','UV index':'Chỉ số UV',Sunrise:'Mặt trời mọc',Sunset:'Mặt trời lặn',Battery:'Pin',Humidity:'Độ ẩm',Off:'Tắt ô này'};
+// Ô đã chọn: XS.edit giữ loại theo mã ô (để vẽ), xKhoa giữ tên ngắn (để gửi). Mã ô là 101 + thứ tự.
+const xKhoa={};
+const oChon=()=>KC.o.map((k,i)=>xKhoa[101+i]||k),oDoi=()=>KC.o.some((k,i)=>oChon()[i]!=k);
+// Ba hình phía trên và ảnh đại diện dùng ảnh số liệu dựng sẵn; đổi ô thì vẽ lại lớp số liệu đó.
+let lopLuot=0;
+async function dungLop(){const ma=KC.ma,l=++lopLuot;let u=`/lop-phu/${ma}.png`;KC.lop=KC.lopGoc;if(oDoi()){xMod??=await import('/xem-thu.js');const c=document.createElement('canvas');await xMod.ve(c,{ma,dem:true,coAod:true,chiLop:true,layAnh:()=>null,s:{...xMod.SO_LIEU.thuong,...XS,man:'thuong',hour:10,minute:9,day:28,month:12,year:2026,week:1,BATTERY:75,DISCONNECT:false,CLOCK:false}});if(ma!=KC.ma||l!=lopLuot)return;KC.lop=c;u=c.toDataURL()}O.sang.lop.src=O.toi.lop.src=u}
+async function doiO(){$('kq').hidden=true;await dungLop();xemThu()}
 let xMod=null,xO=[],xChon=101,xCho=0;const troi=()=>({thuong:['06:08','17:36'],dai:['05:48','18:58'],trong:['06:00','18:00']})[$('xs').value],laNgay=()=>{const g=String(XS.hour).padStart(2,'0')+':'+String(XS.minute).padStart(2,'0'),[a,b]=troi();return g>=a&&g<b};
 function xemThu(){if(!xCho&&KC.ma)xCho=requestAnimationFrame(async()=>{xCho=0;const S=O.sang,T=O.toi,A=O.aod,c=$('xc'),dem=T.cb.checked,coAod=A.cb.checked;
  const nho={},l=(k,f)=>nho[k]??=f(),layAnh=p=>p=='nen/ngay1.png'?l('n',()=>nen(S.ra,'sang')):p=='nen/dem1.png'?l('d',()=>nen(T.ra,'toi')):p=='nen/aod1.png'?A.ra:p=='sua/matna100.png'?l('m',()=>matnaCv(l('n',()=>nen(S.ra,'sang')))):null;
@@ -106,12 +113,13 @@ $('xg').oninput=e=>{XS.hour=e.target.value/60|0;XS.minute=e.target.value%60;xemT
 document.querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>{XS[b.dataset.tt]=!XS[b.dataset.tt];xemThu()});
 $('xc').onclick=e=>{if(XS.man!='sua')return;const r=$('xc').getBoundingClientRect(),x=(e.clientX-r.left)*KC.W/r.width,y=(e.clientY-r.top)*KC.H/r.height,d=xO.find(q=>x>=q.x&&x<q.x+q.w&&y>=q.y&&y<q.y+q.h);if(d){xChon=d.ma;xemThu()}};
 $('xc').onkeydown=e=>{const n=xO.findIndex(q=>q.ma==xChon),b={ArrowRight:1,ArrowLeft:-1}[e.key];if(XS.man=='sua'&&b&&xO.length){e.preventDefault();xChon=xO[(n+b+xO.length)%xO.length].ma;xemThu()}};
-$('xol').onclick=e=>{const i=e.target.dataset.o,d=xO.find(q=>q.ma==xChon)||xO[0];if(i!==undefined&&d){XS.edit[d.ma]=d.chon[i].type;xChon=d.ma;xemThu()}};
+$('xol').onclick=e=>{const i=e.target.dataset.o,d=xO.find(q=>q.ma==xChon)||xO[0];if(i!==undefined&&d){XS.edit[d.ma]=d.chon[i].type;xKhoa[d.ma]=d.chon[i].khoa;xChon=d.ma;doiO()}};
+$('xmd').onclick=()=>{XS.edit={};for(const k in xKhoa)delete xKhoa[k];doiO()};
 $('luu').onclick=()=>{const a=document.createElement('a');a.download='ma-qr-mat-dong-ho.png';a.href=png($('qr'));a.click()};
 const tai=u=>new Promise(ok=>{const i=new Image;i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u});
 let luot=0;
 async function chonCo(ma){const l=++luot;sanSang=false;capNut();const k=CO[ma],[a,b,c,m,l1,l2]=await Promise.all([...['sang','toi','aod'].map(t=>tai(`/mac-dinh/${ma}/${t}.png`)),tai(`/matna/${ma}.png`),tai(`/lop-phu/${ma}.png`),tai(`/lop-phu/${ma}-aod.png`)]);if(l!=luot)return;if(!a||!b||!c||!m||!l1||!l2)return bao('Không tải được ảnh mẫu của cỡ này. Hãy tải lại trang.',1);KC=k;goc={sang:a,toi:b,aod:c,matna:m};
- for(const t in O){const o=O[t];o.cv.width=k.W;o.cv.height=k.H;o.mh.style.aspectRatio=`${k.W}/${k.H}`;o.mh.style.borderRadius=`${k.bo/k.W*100}%/${k.bo/k.H*100}%`;o.mh.style.maxWidth=k.W<250?'200px':'';o.lop.src=`/lop-phu/${ma}${t=='aod'?'-aod':''}.png`;if(o.im)doi(o,0,0)}KC.lop=l1;ve();sanSang=true;capNut()}
+ for(const t in O){const o=O[t];o.cv.width=k.W;o.cv.height=k.H;o.mh.style.aspectRatio=`${k.W}/${k.H}`;o.mh.style.borderRadius=`${k.bo/k.W*100}%/${k.bo/k.H*100}%`;o.mh.style.maxWidth=k.W<250?'200px':'';o.lop.src=`/lop-phu/${ma}${t=='aod'?'-aod':''}.png`;if(o.im)doi(o,0,0)}KC.lop=KC.lopGoc=l1;await dungLop();if(l!=luot)return;ve();sanSang=true;capNut()}
 (async()=>{const[kc,tb]=await Promise.all(['/kich-co.json','/thiet-bi.json'].map(u=>fetch(u).then(r=>r.json())));for(const k of kc)CO[k.ma]=k;
  const H={tron:'Màn hình tròn',vuong:'Màn hình vuông',thanh:'Vòng đeo tay'},nhom={};for(const t of tb)for(const n in t.mau)(nhom[t.hinh]??=[]).push([n,t.ma,`${t.W}×${t.H}`]);
  $('dh').innerHTML=Object.entries(nhom).map(([h,d])=>`<optgroup label="${H[h]}">${d.sort((a,b)=>a[0].localeCompare(b[0])).map(([n,m,c])=>`<option value="${n}" data-ma="${m}">${n} (${c})</option>`).join('')}</optgroup>`).join('');
