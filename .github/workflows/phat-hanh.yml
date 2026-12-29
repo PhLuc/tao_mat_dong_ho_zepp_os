@@ -1,0 +1,36 @@
+# Đẩy một tag dạng v2.0.0 là GitHub tự đóng gói, chạy thử rồi đăng lên Releases.
+name: Phát hành
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  dong-goi:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.14.0'
+      - name: Cài công cụ của Zepp
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Chạy phép thử
+        run: |
+          node thu-nghiem/logic.test.mjs
+          node thu-nghiem/ngau-nhien.mjs 500
+          node thu-nghiem/may-chu.test.mjs
+      - name: Đóng gói
+        run: python chia-se/dong-goi.py
+      - name: Chạy thử như máy chưa cài gì
+        run: python thu-nghiem/ban-chia-se.py
+      - name: Đăng lên Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" chia-se/Tao-mat-dong-ho.zip --verify-tag --title "Bản ${GITHUB_REF_NAME#v}" --notes-file chia-se/GHI-CHU.md
