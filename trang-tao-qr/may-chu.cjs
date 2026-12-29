@@ -82,6 +82,8 @@ async function tao(d) {
     const app = JSON.parse(fs.readFileSync(path.join(GOC, 'app.json'), 'utf8'))
     app.targets = { [ma]: app.targets[ma] }
     app.targets[ma].module.watchface.lockscreen = coAod ? 1 : 0
+    // chế độ thử không gửi đi (--local) chỉ nhận gói cho một loại chip
+    if (process.env.MDH_THU) app.targets[ma].platforms = app.targets[ma].platforms.slice(-1)
     app.app.version.code = Math.floor(Date.now() / 60000) // luôn lớn hơn bản cài trước
     const ten = String(d.ten || '').replace(/[\u0000-\u001f\\/:*?"<>|]/g, '').trim().slice(0, 24) || (rieng ? 'My Photo Face' : app.app.appName)
     app.app.appName = app.i18n['en-US'].appName = ten

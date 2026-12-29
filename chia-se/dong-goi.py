@@ -25,8 +25,10 @@ with zipfile.ZipFile(RA + '.tam', 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as
     z.writestr(f'{TEN}/chuong-trinh/npm.cmd', '@echo 11.9.0\r\n')
     lic = os.path.join(os.path.dirname(node), 'LICENSE')
     if os.path.exists(lic): them(lic, 'chuong-trinh/LICENSE')
-    for goc in ('watchface', 'assets/balance-2', 'trang-tao-qr'):
+    for goc in ('watchface', 'assets', 'trang-tao-qr'):
         for d, _, fs in os.walk(goc):
-            for f in fs: p = os.path.join(d, f).replace('\\', '/'); them(p, p)
+            for f in fs:
+                p = os.path.join(d, f).replace('\\', '/')
+                if p.count('/') > 1 or goc != 'assets': them(p, p)      # bỏ các bản sao thừa nằm ngay trong assets/
 os.replace(RA + '.tam', RA); os.remove(tv)
 print(f'{RA}: {os.path.getsize(RA)/1e6:.0f} MB, {n} tệp ngoài, {m} tệp thư viện')

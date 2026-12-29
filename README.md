@@ -1,18 +1,37 @@
 # Tạo mặt đồng hồ Zepp OS từ ảnh của bạn
 
-Mặt đồng hồ cho **Amazfit Balance 2**, kèm một trang chạy trên máy tính: thả ảnh vào, bấm nút là ra mã QR để cài bằng app Zepp.
+Mặt đồng hồ cho **đồng hồ Amazfit chạy Zepp OS**, kèm một trang chạy trên máy tính: chọn đồng hồ, thả ảnh vào, bấm nút là ra mã QR để cài bằng app Zepp.
 
 ![Ban ngày, ban đêm, chỉnh sửa và màn hình luôn bật](docs/xem-truoc.jpg)
 
 ## Có gì
 
+- **10 cỡ màn hình:** tròn, vuông và Band 7. Xem danh sách bên dưới.
 - **Nền đổi theo giờ:** ảnh ban ngày và ban đêm tự đổi theo giờ mặt trời mọc, lặn. Chưa có dữ liệu thời tiết thì đổi lúc 06:00 và 18:00.
 - **Màn hình luôn bật (AOD):** nét vẽ trên nền đen, phần sáng khoảng 10% màn hình.
-- **8 ô thông tin, đổi được ngay trên đồng hồ:** bước chân, nhịp tim, kcal, nhiệt độ, UV, mặt trời mọc, mặt trời lặn, pin, độ ẩm.
+- **Bật/tắt** ảnh ban đêm và AOD khi tạo mã, đặt tên riêng cho mặt đồng hồ.
+- **8 ô thông tin (Band 7: 4 ô), đổi được ngay trên đồng hồ:** bước chân, nhịp tim, kcal, nhiệt độ, UV, mặt trời mọc, mặt trời lặn, pin, độ ẩm. Chọn **Off** để ẩn ô.
 - **Chạm vào ô** để mở ứng dụng tương ứng.
-- **Pin đổi màu** theo mức: xanh, vàng cam (từ 30%), đỏ (từ 15%), nền đỏ (từ 5%).
+- **Icon pin** đầy theo phần trăm và đổi màu theo mức: xanh, vàng cam (từ 30%), đỏ (từ 15%), nền đỏ (từ 5%).
 - **Icon trạng thái:** mất kết nối điện thoại, có đặt báo thức.
 - Thứ bằng tiếng Anh, ngày dạng `dd/mm/yyyy`.
+
+## Đồng hồ hỗ trợ
+
+| Màn hình | Đồng hồ |
+|---|---|
+| Tròn 480×480 | Active Max, Balance, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, Cheetah Pro, GTR 3 Pro, T-Rex 3, T-Rex 3 Pro (48mm), T-Rex Ultra 2 |
+| Tròn 466×466 | Active 2 (Round), Active 3 Premium, Cheetah 2 Pro, GTR 4, T-Rex 3 Pro (44mm), T-Rex Dual Solar |
+| Tròn 454×454 | Cheetah (Round), GTR 3, T-Rex 2, T-Rex Ultra |
+| Tròn 416×416 | Falcon, GTR Mini |
+| Tròn 360×360 | Active Edge |
+| Vuông 432×514 | Bip Max |
+| Vuông 390×450 | Active, Active 2 (Square), Bip 6, Cheetah (Square), GTS 3, GTS 4 |
+| Vuông 336×384 | GTS 4 mini |
+| Vuông 320×380 | Bip 5 |
+| Vòng đeo tay 194×368 | Band 7 |
+
+Mới thử trên đồng hồ thật với Balance 2. Các cỡ khác đã thử trên đồng hồ giả lập, ai có máy thật vui lòng báo lại giúp.
 
 ## Bắt đầu
 
@@ -24,7 +43,7 @@ Cần Windows 10/11 64-bit, [Node.js](https://nodejs.org) (đã thử với bả
    ```
 2. Bấm đúp **`Mo trang tao QR.bat`**. Lần đầu nó tự tải thư viện, đợi vài phút.
 3. Bấm **Đăng nhập Zepp**, dùng đúng tài khoản đang dùng trong app Zepp trên điện thoại.
-4. Thả ảnh vào các ô rồi bấm **Tạo mã QR**.
+4. Chọn đồng hồ, thả ảnh vào các ô rồi bấm **Tạo mã QR**.
 
 ![Trang tạo mã QR](docs/trang-tao-qr.jpg)
 
@@ -41,7 +60,7 @@ Cần Windows 10/11 64-bit, [Node.js](https://nodejs.org) (đã thử với bả
 ## Cài lên đồng hồ
 
 1. App Zepp: **Profile → Settings → About**, bấm logo Zepp 7 lần để bật Developer Mode (chỉ làm một lần).
-2. Mở trang Balance 2, kéo xuống cuối → **Developer Mode → Scan**, quét mã rồi bấm **Install**.
+2. Mở trang đồng hồ của bạn, kéo xuống cuối → **Developer Mode → Scan**, quét mã rồi bấm **Install**.
 3. Trên đồng hồ: nhấn giữ mặt đồng hồ, vuốt ngang để chọn mặt mới.
 
 Mã dùng được 7 ngày. Mặt có ảnh riêng được cài song song với mặt mặc định; mặt ảnh riêng tạo sau sẽ thay mặt ảnh riêng tạo trước. Mặt cài bằng QR không hiện trong mục "Của tôi" của cửa hàng Zepp.
@@ -54,8 +73,8 @@ Mở `thiet-ke/xem-thu-layout.html` bằng trình duyệt để xem thử giờ,
 
 | Thư mục | Nội dung |
 |---|---|
-| `watchface/` | Code mặt đồng hồ. `index.js` là giao diện, `logic.js` là mốc pin, ngày/đêm, căn giữa. `kich-thuoc.js` tự sinh |
-| `assets/balance-2/` | Ảnh cho đồng hồ, tự sinh từ `thiet-ke/`, đừng sửa tay |
+| `watchface/` | Code mặt đồng hồ. `chung.js` là giao diện dùng chung, `logic.js` là phần tính toán, `tuy-chon.js` là bật/tắt. Mỗi cỡ có thư mục riêng, tự sinh |
+| `assets/` | Ảnh cho từng cỡ, tự sinh từ `thiet-ke/`, đừng sửa tay |
 | `trang-tao-qr/` | Trang thả ảnh và máy chủ nhỏ chạy trên máy (`127.0.0.1`) |
 | `thiet-ke/` | Trang xem layout và công cụ tạo ảnh số, icon, nền |
 | `thu-nghiem/` | Phép thử và đồng hồ giả lập đơn giản |
@@ -64,8 +83,8 @@ Mở `thiet-ke/xem-thu-layout.html` bằng trình duyệt để xem thử giờ,
 ```
 npm install --ignore-scripts          # cài công cụ của Zepp
 node thu-nghiem/logic.test.mjs        # thử phần tính toán
-python -X utf8 thu-nghiem/chup-thu.py # chụp 17 tình huống trên đồng hồ giả lập (cần Edge hoặc Chrome)
-npx zeus build                        # đóng gói .zab
+python -X utf8 thu-nghiem/chup-thu.py # chụp 104 tình huống trên 10 cỡ (cần Edge hoặc Chrome)
+npx zeus build                        # đóng gói .zab, chọn cỡ khi được hỏi
 ```
 
 **Tạo lại ảnh cho đồng hồ** (cần Python với `pillow`, `numpy`):
@@ -76,7 +95,9 @@ python -X utf8 tools/build_preview.py font
 python -X utf8 tools/xuat_anh_dong_ho.py
 ```
 
-**Đổi hẳn ảnh mặc định, hoặc cài nhiều nền trong một mặt:** xem `python -X utf8 tools/them_anh.py --help` trong `thiet-ke/`. Trang tạo mã QR luôn dùng ảnh mặc định trong `trang-tao-qr/mac-dinh/`.
+Bố cục từng cỡ nằm ở `thiet-ke/tools/bo_cuc.py`. Có đồng hồ mới thì chạy `npx zeus cache`, rồi `python -X utf8 tools/lay_thiet_bi.py` trong `thiet-ke/`.
+
+**Đổi ảnh mặc định:** thay `sang.png`, `toi.png`, `aod.png` của từng cỡ trong `trang-tao-qr/mac-dinh/`, rồi chạy lại `xuat_anh_dong_ho.py`.
 
 **Đóng bản gửi cho người khác**, giải nén là chạy, không cần cài Node.js:
 
@@ -90,10 +111,9 @@ Gửi cả file `chia-se/Tao-mat-dong-ho.zip`, đừng gửi riêng file `.bat`.
 
 ## Giới hạn
 
-- Chỉ dành cho Balance 2 (màn tròn 480×480).
 - Nhiệt độ và UV là dữ liệu thời tiết từ app Zepp, không phải cảm biến đo tại chỗ.
 - Mặt đồng hồ không biết số tin chưa đọc hay chế độ tiết kiệm pin. Đồng hồ tự hiện dấu cho các trạng thái này ở đỉnh màn hình.
-- Mới thử kỹ trên giả lập, có thể còn chỗ lệch trên đồng hồ thật.
+- Mặt cài bằng QR cần tài khoản tạo mã trùng với tài khoản trong app Zepp.
 
 ## Ghi công
 

@@ -1,4 +1,4 @@
-﻿TẠO MẶT ĐỒNG HỒ CHO AMAZFIT BALANCE 2
+﻿TẠO MẶT ĐỒNG HỒ AMAZFIT TỪ ẢNH CỦA BẠN
 
 CHUẨN BỊ
 - Máy tính Windows 10/11 loại 64-bit, có mạng.
@@ -9,14 +9,16 @@ CHUẨN BỊ
 TẠO MÃ QR
 1. Bấm đúp "Mo trang tao QR.bat". Nếu Windows hiện cảnh báo xanh: More info > Run anyway.
 2. Trang mở ra trong trình duyệt. Bấm "Đăng nhập Zepp" và dùng ĐÚNG tài khoản đang dùng trong app Zepp.
-3. Thả ảnh vào 3 ô: ban ngày, ban đêm, AOD. Kéo và phóng to để số không che mặt người.
-   Ban đêm và AOD có thể để trống.
-4. Bấm "Tạo mã QR".
+3. Chọn ĐÚNG đồng hồ của bạn trong danh sách. Có thể đặt tên cho mặt đồng hồ.
+4. Thả ảnh vào 3 ô: ban ngày, ban đêm, AOD. Kéo và phóng to để số không che mặt người.
+   Ban đêm và AOD có thể để trống, hoặc bỏ dấu tích để tắt hẳn.
+5. Bấm "Tạo mã QR".
 
 CÀI LÊN ĐỒNG HỒ
-1. App Zepp > trang Balance 2 > kéo xuống cuối > Developer Mode > Scan, quét mã.
+1. App Zepp > trang đồng hồ của bạn > kéo xuống cuối > Developer Mode > Scan, quét mã.
 2. Bấm nút đỏ Install, để đồng hồ gần điện thoại.
 3. Trên đồng hồ: nhấn giữ mặt đồng hồ, vuốt ngang để chọn mặt mới.
+4. Muốn đổi hoặc ẩn từng ô thông tin: nhấn giữ > nút chỉnh sửa > chọn ô > chọn thông tin, hoặc "Off" để ẩn.
 
 LƯU Ý
 - Khi bấm "Tạo mã QR", ảnh được gửi lên máy chủ Zepp để ra mã. Mã dùng được 7 ngày.
