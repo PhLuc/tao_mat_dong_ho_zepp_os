@@ -10,15 +10,16 @@ function chay(code, tinhHuong, root, CO) {
   const types = 'STEP HEART CAL BATTERY UVI WEATHER_CURRENT SUN_RISE SUN_SET HUMIDITY', taps = []
   const mk = (type, o) => {
     if (type === undefined) throw new Error('widget không tồn tại')
-    const w = { type, o: Object.assign({}, o), visible: true, setProperty(p, v) { if (p === 'VISIBLE') this.visible = v; else if (p === 'MORE') Object.assign(this.o, v); else errors.push('setProperty ' + p) }, getProperty(p) { if (type === 'WATCHFACE_EDIT_BG') return s.edit.bg || o.default_id; return s.edit[o.edit_id] !== undefined ? s.edit[o.edit_id] : o.default_type } }
+    if (s.hong && s.hong.widget === type) throw new Error('đồng hồ không hỗ trợ ' + type)
+    const w = { type, o: Object.assign({}, o), visible: true, setProperty(p, v) { if (s.hong && s.hong.thuocTinh) throw new Error('setProperty hỏng'); if (p === 'VISIBLE') this.visible = v; else if (p === 'MORE') Object.assign(this.o, v); else errors.push('setProperty ' + p) }, getProperty(p) { if (type === 'WATCHFACE_EDIT_BG') return s.edit.bg || o.default_id; return s.edit[o.edit_id] !== undefined ? s.edit[o.edit_id] : o.default_type } }
     widgets.push(w); return w
   }
   const hmUI = { show_level: LV, widget: strict(names('IMG IMG_CLICK FILL_RECT IMG_TIME IMG_DATE IMG_WEEK TEXT_IMG IMG_LEVEL IMG_STATUS WATCHFACE_EDIT_GROUP WATCHFACE_EDIT_BG WATCHFACE_EDIT_MASK WATCHFACE_EDIT_FG_MASK WIDGET_DELEGATE'), 'widget'), align: { LEFT: 'L', CENTER_H: 'C', RIGHT: 'R' }, prop: strict(names('VISIBLE MORE CURRENT_TYPE'), 'prop'), data_type: strict(names(types + ' SUN_CURRENT'), 'data_type'), edit_type: s.oldFirmware ? names('STEP HEART CAL BATTERY UVI HUMIDITY') : names(types), system_status: strict(names('CLOCK DISCONNECT DISTURB LOCK'), 'system_status'), createWidget: mk }
   const time = { get hour() { return s.hour }, get minute() { return s.minute }, get day() { return s.day }, get week() { return s.week }, event: { MINUTEEND: 'min', DAYCHANGE: 'day' }, addEventListener: (e, f) => (listeners[e] = f) }
   const hm = (t) => ({ hour: +t.slice(0, 2), minute: +t.slice(3) })
   const weather = { getForecastWeather() { if (s.weatherCrash) throw new Error('chưa có thời tiết'); return s.tide ? { tideData: { count: 1, data: [{ sunrise: hm(s.SUN_RISE), sunset: hm(s.SUN_SET) }] } } : { tideData: { count: 0, data: [] } } } }
-  const battery = { get current() { return s.BATTERY }, addEventListener: (e, f) => (listeners.bat = f) }
-  const hmSensor = { id: { TIME: 1, WEATHER: 2, BATTERY: 3 }, event: { CHANGE: 'c' }, createSensor: (i) => [0, time, weather, battery][i] }
+  const battery = { get current() { return s.hong && 'pinLa' in s.hong ? s.hong.pinLa : s.BATTERY }, addEventListener: (e, f) => (listeners.bat = f) }
+  const hmSensor = { id: { TIME: 1, WEATHER: 2, BATTERY: 3 }, event: { CHANGE: 'c' }, createSensor: (i) => { if (s.hong && s.hong.camBien === [0, 'time', 'weather', 'battery'][i]) throw new Error('cảm biến hỏng'); return [0, time, weather, battery][i] } }
   let face
   const log = { log: (m) => errors.push(String(m)) }
   new Function('hmUI', 'hmSensor', 'WatchFace', 'console', code)(hmUI, hmSensor, (f) => (face = f), log)
@@ -41,7 +42,7 @@ function chay(code, tinhHuong, root, CO) {
     if (edit) {
       if (!editing) continue
       if (w.type === 'WATCHFACE_EDIT_BG') im(o.bg_config[w.getProperty() - 1].preview, 0, 0)
-      else if (w.type === 'WATCHFACE_EDIT_GROUP') later.push(() => { const t = o.optional_types.find((t) => t.type === w.getProperty()); if (!t) errors.push('loại ô lạ'); im(t.preview, o.x, o.y); const on = o.edit_id === (s.selected || 103); im(on ? o.select_image : o.un_select_image, o.x, o.y); if (on) { im(o.tips_BG, o.x + o.tips_x, o.y + o.tips_y); const d = document.createElement('div'); d.textContent = t.title_en; d.style.cssText = `position:absolute;left:${o.x + o.tips_x}px;top:${o.y + o.tips_y}px;width:${o.tips_width}px;text-align:center;color:#000;font:600 18px/36px sans-serif`; box.append(d) } })
+      else if (w.type === 'WATCHFACE_EDIT_GROUP') later.push(() => { const t = o.optional_types.find((t) => t.type === w.getProperty()) || o.optional_types.find((t) => t.type === o.default_type); im(t.preview, o.x, o.y); const on = o.edit_id === (s.selected || 103); im(on ? o.select_image : o.un_select_image, o.x, o.y); if (on) { im(o.tips_BG, o.x + o.tips_x, o.y + o.tips_y); const d = document.createElement('div'); d.textContent = t.title_en; d.style.cssText = `position:absolute;left:${o.x + o.tips_x}px;top:${o.y + o.tips_y}px;width:${o.tips_width}px;text-align:center;color:#000;font:600 18px/36px sans-serif`; box.append(d) } })
       else later.unshift(() => im(o.src, 0, 0))
       continue
     }
@@ -67,7 +68,7 @@ function chay(code, tinhHuong, root, CO) {
   const ngoai = (x, y) => { const dx = Math.max(0, Math.abs(x - cx) - (cx - BO)), dy = Math.max(0, Math.abs(y - cy) - (cy - BO)); return Math.hypot(dx, dy) > BO - 2 || Math.abs(x - cx) > cx - 1 || Math.abs(y - cy) > cy - 1 }
   for (const a of rects) { if ([[a.x, a.y], [a.r, a.y], [a.x, a.b], [a.r, a.b]].some(([x, y]) => ngoai(x, y))) errors.push(a.name + ' chạm viền'); for (const b of rects) if (a !== b && a.x < b.r - .5 && b.x < a.r - .5 && a.y < b.b && b.y < a.b) errors.push(a.name + ' đè ' + b.name) }
   if (s.screen === 'normal') {
-    if (taps.length !== (s.soO === undefined ? CO.SLOTS.length : s.soO)) errors.push('có ' + taps.length + ' vùng chạm')
+    if (s.soO !== -1 && taps.length !== (s.soO === undefined ? CO.SLOTS.length : s.soO)) errors.push('có ' + taps.length + ' vùng chạm')
     for (const a of taps) for (const b of taps) if (a !== b && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) errors.push('vùng chạm đè nhau')
     if (s.tapMong && taps.map((t) => t.type).join() !== s.tapMong) errors.push('chạm sai: ' + taps.map((t) => t.type).join())
     if (s.nenMong && !widgets.some((w) => w.type === 'IMG' && w.o.show_level === 1 && w.o.src.includes('nen/' + s.nenMong))) errors.push('sai nền')

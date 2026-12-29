@@ -20,7 +20,7 @@ Mặt đồng hồ cho **đồng hồ Amazfit chạy Zepp OS**, kèm một trang
 
 | Màn hình | Đồng hồ |
 |---|---|
-| Tròn 480×480 | Active Max, Balance, Balance 2, Balance 3, Balance Ultra, Cheetah 2 Ultra, Cheetah Pro, GTR 3 Pro, T-Rex 3, T-Rex 3 Pro (48mm), T-Rex Ultra 2 |
+| Tròn 480×480 | Active Max, Balance, Balance 2, Balance 2 XT, Balance 3, Balance Ultra, Cheetah 2 Ultra, Cheetah Pro, GTR 3 Pro, T-Rex 3, T-Rex 3 Pro (48mm), T-Rex Ultra 2 |
 | Tròn 466×466 | Active 2 (Round), Active 3 Premium, Cheetah 2 Pro, GTR 4, T-Rex 3 Pro (44mm), T-Rex Dual Solar |
 | Tròn 454×454 | Cheetah (Round), GTR 3, T-Rex 2, T-Rex Ultra |
 | Tròn 416×416 | Falcon, GTR Mini |
@@ -35,7 +35,7 @@ Mới thử trên đồng hồ thật với Balance 2. Các cỡ khác đã th�
 
 ## Bắt đầu
 
-Cần Windows 10/11 64-bit, [Node.js](https://nodejs.org) (đã thử với bản 24) và tài khoản Zepp.
+Cần Windows 10/11 64-bit, [Node.js](https://nodejs.org) 20.19, 22.12 hoặc mới hơn (đã thử với 20.19, 22.12 và 24) và tài khoản Zepp.
 
 1. Tải source về:
    ```
@@ -83,6 +83,8 @@ Mở `thiet-ke/xem-thu-layout.html` bằng trình duyệt để xem thử giờ,
 ```
 npm install --ignore-scripts          # cài công cụ của Zepp
 node thu-nghiem/logic.test.mjs        # thử phần tính toán
+node thu-nghiem/ngau-nhien.mjs        # hàng nghìn tình huống ngẫu nhiên, cảm biến hỏng, widget lỗi
+node thu-nghiem/may-chu.test.mjs      # thử máy chủ với dữ liệu xấu, không gửi gì lên Zepp
 python -X utf8 thu-nghiem/chup-thu.py # chụp 104 tình huống trên 10 cỡ (cần Edge hoặc Chrome)
 npx zeus build                        # đóng gói .zab, chọn cỡ khi được hỏi
 ```

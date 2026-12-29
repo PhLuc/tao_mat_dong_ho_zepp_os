@@ -82,12 +82,12 @@ def render(c):
     diem = lambda p: np.round((((p[:, ::-1] + .5) / U) - (x0, y0)) * f * 16).astype(np.int32)
     for p, w in fills: cv2.fillPoly(cv, [diem(p)], int(255 * w), cv2.LINE_AA, 4)
     for p, w in sorted(keep, key=lambda t: t[1]):
-        cv2.polylines(cv, [diem(p).reshape(-1, 1, 2)], False, int(255 * min(1, .55 + .45 * w)), max(1, round(max(1.25 * k, 1) * w * A)), cv2.LINE_AA, 4)
+        cv2.polylines(cv, [diem(p).reshape(-1, 1, 2)], False, int(255 * min(1, .55 + .45 * w)), max(1, round(max(1.25 * k, .8) * w * A)), cv2.LINE_AA, 4)
     lo = cv2.resize(cv, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
     fi, mf = im.astype(np.float32) / 255, m.astype(np.float32)
     col = cv2.GaussianBlur(fi * mf[..., None], (0, 0), 9) / np.maximum(cv2.GaussianBlur(mf, (0, 0), 9), .05)[..., None]
     x, y, w, h = map(round, (x0, y0, w0, h0)); col = cv2.resize(col[y:y+h, x:x+w], (W, H), interpolation=cv2.INTER_AREA); col = col / np.maximum(col.max(2, keepdims=True), .05) * .8 + .2
-    day = c['pos']['aodrow'][1] - 46 * k                      # mờ dần trước khi tới hàng số liệu
+    day = c['pos']['aodrow'][1] - (46 if c['hinh'] != 'thanh' else 130) * k                      # mờ dần trước khi tới hàng số liệu
     aod = np.clip(col * (lo * np.clip((day - np.arange(H)) / (70 * k), 0, 1)[:, None] * .86)[..., None], 0, 1); aod[aod.max(2) < .05] = 0
     return (aod * 255).astype(np.uint8)
 for k, c in CO.items():

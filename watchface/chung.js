@@ -1,5 +1,5 @@
 // Phần dùng chung cho mọi cỡ màn hình. Mỗi cỡ có thư mục riêng chứa toạ độ và kích thước ảnh.
-import { batteryLevel, batteryStep, isDaytime, dateLayout } from './logic'
+import { batteryLevel, batteryStep, cleanPercent, isDaytime, dateLayout } from './logic'
 import { BAN_DEM, AOD as CO_AOD } from './tuy-chon'
 
 const R = 'images/'
@@ -68,7 +68,12 @@ export function taoMat(co) {
       const time = guard('time', () => hmSensor.createSensor(hmSensor.id.TIME))
       const weather = guard('weather', () => hmSensor.createSensor(hmSensor.id.WEATHER))
       const battery = guard('battery', () => hmSensor.createSensor(hmSensor.id.BATTERY))
-      const readBattery = () => (battery && typeof battery.current === 'number' ? battery.current : 100)
+      let goodPercent = 100
+      const readBattery = () => {
+        const percent = battery && guard('batRead', () => cleanPercent(battery.current))
+        if (percent !== null && percent !== undefined) goodPercent = percent
+        return goodPercent // không đọc được thì giữ số đọc được lần trước
+      }
 
       // ---------- Ảnh nền ----------
       function daytime() {
@@ -366,15 +371,16 @@ export function taoMat(co) {
         lastPercent = percent
         batteryWatchers.forEach((fn) => fn(percent))
       }
-      let lastDay = time ? time.day : 0
+      const today = () => (time ? time.day + '/' + time.week : '')
+      let lastDay = today()
       function update() {
         const day = daytime()
         if (day !== dayNow && bg) {
           dayNow = day
           guard('bgSrc', () => bg.setProperty(hmUI.prop.MORE, bgOption(day)))
         }
-        if (time && time.day !== lastDay) {
-          lastDay = time.day
+        if (today() !== lastDay) {
+          lastDay = today()
           moveDates.forEach((fn) => fn())
         }
         updateBattery()

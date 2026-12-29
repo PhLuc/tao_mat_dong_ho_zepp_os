@@ -9,6 +9,13 @@ export function batteryLevel(percent) {
   return 4
 }
 
+// Cảm biến có thể trả về giá trị lạ (NaN, null, ngoài 0-100). Không đọc được thì trả về null.
+export function cleanPercent(value) {
+  const n = typeof value === 'string' ? parseFloat(value) : value
+  if (typeof n !== 'number' || !isFinite(n)) return null
+  return Math.min(100, Math.max(0, Math.round(n)))
+}
+
 // Icon pin có 20 nấc, mỗi nấc 5%. 100% là nấc 20: viên pin đầy kín.
 export function batteryStep(percent) {
   return Math.min(20, Math.max(1, Math.ceil(percent / 5)))

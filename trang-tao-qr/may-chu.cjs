@@ -9,10 +9,17 @@ const THU = doi.filter((a) => a !== '--khong-mo') // tham số thêm cho "zeus p
 const viec = { buoc: '' }
 let ban = false
 class Loi extends Error {}
+class LoiGui extends Loi {} // dữ liệu trang gửi lên bị sai
+// Công cụ của Zepp dùng require() với gói ESM, chỉ chạy từ Node 20.19 hoặc 22.12.
+if (!process.features.require_module) {
+  console.error('Cần Node.js 20.19, 22.12 hoặc mới hơn. Máy này đang có ' + process.version + '. Tải tại https://nodejs.org')
+  process.exit(1)
+}
 // Công cụ Zepp tự gọi lệnh "node", nên phải cho nó thấy node.exe đi kèm khi máy chưa cài Node.js.
 const MOI_TRUONG = { ...process.env }
 const tenPath = Object.keys(MOI_TRUONG).find((k) => k.toUpperCase() === 'PATH') || 'PATH'
-MOI_TRUONG[tenPath] = path.dirname(process.execPath) + path.delimiter + (MOI_TRUONG[tenPath] || '')
+const noiNode = path.dirname(process.execPath)
+MOI_TRUONG[tenPath] = (noiNode.includes(';') ? `"${noiNode}"` : noiNode) + path.delimiter + (MOI_TRUONG[tenPath] || '')
 
 // Chạy lệnh, gom chữ in ra; quá giờ hoặc đã thấy thứ cần tìm thì dừng.
 function chay(args, cwd, giay, dungKhi, theoDoi) {
@@ -36,19 +43,22 @@ async function trangThai() {
 }
 
 // Trang gửi điểm ảnh RGB thô; ghi thành PNG không có kênh trong suốt để công cụ Zepp giữ màu 16 bit.
+const BANG_CRC = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0 })
+const crc32 = (b) => { let c = 0xffffffff; for (const v of b) c = BANG_CRC[(c ^ v) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0 }
 function pngRgb(b64, W, H) {
   const d = Buffer.from(String(b64), 'base64')
-  if (d.length !== W * H * 3) throw new Loi('Ảnh gửi lên không đúng kích thước.')
+  if (d.length !== W * H * 3) throw new LoiGui('Ảnh gửi lên không đúng kích thước.')
   const hang = Buffer.alloc(H * (W * 3 + 1))
   for (let y = 0; y < H; y++) d.copy(hang, y * (W * 3 + 1) + 1, y * W * 3, (y + 1) * W * 3)
-  const khuc = (ten, dl) => { const t = Buffer.concat([Buffer.from(ten), dl]), a = Buffer.alloc(4), c = Buffer.alloc(4); a.writeUInt32BE(dl.length); c.writeUInt32BE(zlib.crc32(t)); return Buffer.concat([a, t, c]) }
+  const khuc = (ten, dl) => { const t = Buffer.concat([Buffer.from(ten), dl]), a = Buffer.alloc(4), c = Buffer.alloc(4); a.writeUInt32BE(dl.length); c.writeUInt32BE(crc32(t)); return Buffer.concat([a, t, c]) }
   const dau = Buffer.alloc(13); dau.writeUInt32BE(W, 0); dau.writeUInt32BE(H, 4); dau[8] = 8; dau[9] = 2
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), khuc('IHDR', dau), khuc('IDAT', zlib.deflateSync(hang)), khuc('IEND', Buffer.alloc(0))])
 }
 function pngAlpha(u) {
   const m = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(String(u))
-  if (!m) throw new Loi('Ảnh gửi lên không đúng định dạng.')
-  return Buffer.from(m[1], 'base64')
+  const b = m && Buffer.from(m[1], 'base64')
+  if (!b || b.readUInt32BE(0) !== 0x89504e47) throw new LoiGui('Ảnh gửi lên không đúng định dạng.')
+  return b
 }
 
 // Không dùng fs.cpSync: Node 24 trên Windows bị sập khi đường dẫn có dấu tiếng Việt.
@@ -58,12 +68,13 @@ function chep(tu, den) {
 }
 
 async function tao(d) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) throw new LoiGui('Dữ liệu gửi lên không hợp lệ.')
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mat-dong-ho-'))
   try {
     viec.buoc = 'Đang chuẩn bị ảnh…'
     // làm trên bản sao, bản gốc không bị đụng tới
     const co = KICH_CO.find((k) => k.ma === (d.ma || 'tron-480'))
-    if (!co) throw new Loi('Không có cỡ màn hình này.')
+    if (!co) throw new LoiGui('Không có cỡ màn hình này.')
     const ma = co.ma, dem = d.dem !== false, coAod = d.coAod !== false
     for (const t of ['watchface/' + ma, 'assets/' + ma]) chep(path.join(GOC, t), path.join(tmp, t))
     for (const f of ['app.js', 'watchface/chung.js', 'watchface/logic.js']) fs.copyFileSync(path.join(GOC, f), path.join(tmp, f))
@@ -82,10 +93,13 @@ async function tao(d) {
     const app = JSON.parse(fs.readFileSync(path.join(GOC, 'app.json'), 'utf8'))
     app.targets = { [ma]: app.targets[ma] }
     app.targets[ma].module.watchface.lockscreen = coAod ? 1 : 0
+    // chỉ đóng gói cho đúng mẫu đồng hồ đã chọn
+    const mau = THIET_BI.find((t) => t.ma === ma).mau, nguon = Object.hasOwn(mau, String(d.mau)) ? mau[d.mau] : null
+    if (nguon) app.targets[ma].platforms = app.targets[ma].platforms.filter((p) => nguon.includes(p.deviceSource))
     // chế độ thử không gửi đi (--local) chỉ nhận gói cho một loại chip
     if (process.env.MDH_THU) app.targets[ma].platforms = app.targets[ma].platforms.slice(-1)
     app.app.version.code = Math.floor(Date.now() / 60000) // luôn lớn hơn bản cài trước
-    const ten = String(d.ten || '').replace(/[\u0000-\u001f\\/:*?"<>|]/g, '').trim().slice(0, 24) || (rieng ? 'My Photo Face' : app.app.appName)
+    const tenSach = String(d.ten || '').replace(/[\u0000-\u001f\\/:*?"<>|]/g, '').normalize('NFC').trim(); const ten = [...tenSach].slice(0, 24).join('').replace(/[. ]+$/, '') || (rieng ? 'My Photo Face' : app.app.appName)
     app.app.appName = app.i18n['en-US'].appName = ten
     if (rieng) app.app.appId += 1 // mã riêng để cài song song, không ghi đè mặt mặc định
     fs.writeFileSync(path.join(tmp, 'app.json'), JSON.stringify(app))
@@ -97,7 +111,7 @@ async function tao(d) {
     const m = /@@QR@@([\s\S]*?)@@HET@@/.exec(ra)
     if (!m) {
       if (/login page has been opened|login again|Login information/.test(ra)) throw new Loi('Chưa đăng nhập được Zepp. Bấm nút đăng nhập bên phải, đăng nhập xong rồi tạo lại mã.')
-      if (/qrcode failed|network/i.test(ra)) throw new Loi('Không gửi được lên máy chủ Zepp. Kiểm tra mạng rồi thử lại.\n' + ra.slice(-400))
+      if (/Generating preview qrcode failed/i.test(ra)) throw new Loi('Không gửi được lên máy chủ Zepp. Kiểm tra mạng rồi thử lại.\n' + ra.slice(-400))
       throw new Loi('Công cụ Zepp báo lỗi:\n' + ra.slice(-700))
     }
     return { rows: JSON.parse(m[1]).rows, macDinh: !rieng }
@@ -107,6 +121,7 @@ async function tao(d) {
   }
 }
 
+const THIET_BI = JSON.parse(fs.readFileSync(path.join(__dirname, 'thiet-bi.json'), 'utf8'))
 const KICH_CO = JSON.parse(fs.readFileSync(path.join(__dirname, 'kich-co.json'), 'utf8'))
 const TEP = { '/': 'index.html', '/kich-co.json': 'kich-co.json', '/thiet-bi.json': 'thiet-bi.json' }
 for (const { ma } of KICH_CO) {
@@ -115,9 +130,10 @@ for (const { ma } of KICH_CO) {
   TEP[`/matna/${ma}.png`] = `../assets/${ma}/images/sua/matna100.png`
 }
 const may = http.createServer(async (q, r) => {
-  const gui = (ma, d, loai = 'application/json; charset=utf-8') => { r.writeHead(ma, { 'Content-Type': loai, 'Cache-Control': 'no-store' }); r.end(Buffer.isBuffer(d) ? d : JSON.stringify(d)) }
+  const gui = (ma, d, loai = 'application/json; charset=utf-8') => { r.writeHead(ma, { 'Content-Type': loai, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" }); r.end(Buffer.isBuffer(d) ? d : JSON.stringify(d)) }
   // chỉ nhận lệnh từ chính trang này, web khác không gọi được
-  if (q.headers.host !== '127.0.0.1:' + may.address().port) return gui(403, { loi: 'cấm' })
+  const tu = q.headers['sec-fetch-site']
+  if (q.headers.host !== '127.0.0.1:' + may.address().port || (tu && tu !== 'same-origin' && !(tu === 'none' && q.method === 'GET'))) return gui(403, { loi: 'cấm' })
   try {
     if (q.method === 'GET') {
       if (q.url === '/trang-thai') return gui(200, await trangThai())
@@ -131,12 +147,23 @@ const may = http.createServer(async (q, r) => {
     if (ban) return gui(409, { loi: 'Đang làm việc trước đó, chờ một chút.' })
     ban = true
     try {
-      if (q.url === '/tao') return gui(200, await tao(JSON.parse(Buffer.concat(phan).toString() || '{}')))
+      if (q.url === '/tao') {
+        let d
+        try { d = JSON.parse(Buffer.concat(phan).toString() || '{}') } catch { throw new LoiGui('Dữ liệu gửi lên không hợp lệ.') }
+        return gui(200, await tao(d))
+      }
       if (q.url === '/dang-nhap') { await zeus('logout'); await zeus('login', 300); return gui(200, await trangThai()) }
       gui(404, { loi: 'không có' })
     } finally { ban = false }
-  } catch (e) { gui(500, { loi: e instanceof Loi ? e.message : 'Lỗi không ngờ tới: ' + e.message }) }
+  } catch (e) { gui(e instanceof LoiGui ? 400 : 500, { loi: e instanceof Loi ? e.message : 'Lỗi không ngờ tới: ' + e.message }) }
 })
+// Cửa sổ bị tắt giữa chừng thì ảnh tạm có thể còn sót. Dọn những thư mục cũ hơn 1 giờ.
+try {
+  for (const t of fs.readdirSync(os.tmpdir())) {
+    const p = path.join(os.tmpdir(), t)
+    if (/^mat-dong-ho-[A-Za-z0-9]{6}$/.test(t) && Date.now() - fs.statSync(p).mtimeMs > 36e5) fs.rmSync(p, { recursive: true, force: true })
+  }
+} catch {}
 may.listen(0, '127.0.0.1', () => {
   const u = `http://127.0.0.1:${may.address().port}/`
   console.log('Trang tạo mã QR đang chạy ở ' + u + '\nĐóng cửa sổ này khi dùng xong.')

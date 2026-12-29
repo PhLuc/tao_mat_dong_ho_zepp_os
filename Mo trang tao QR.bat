@@ -6,20 +6,23 @@ if not exist "trang-tao-qr\may-chu.cjs" goto thieu
 if exist "node_modules\@zeppos\zeus-cli\bin\main.js" goto du
 if not exist "chuong-trinh\thu-vien.tar.gz" goto cainpm
 echo Lan dau mo: dang chuan bi, co the mat vai phut. Dung dong cua so nay...
-if exist "chuong-trinh\tam" rmdir /s /q "chuong-trinh\tam"
-mkdir "chuong-trinh\tam"
-"%SystemRoot%\System32\tar.exe" -xzf "chuong-trinh\thu-vien.tar.gz" -C "chuong-trinh\tam" || goto hong
-move "chuong-trinh\tam\node_modules" "node_modules" >nul || goto hong
-rmdir /s /q "chuong-trinh\tam"
+set "TAM=chuong-trinh\tam%RANDOM%"
+mkdir "%TAM%" >nul 2>nul
+"%SystemRoot%\System32\tar.exe" -xzf "chuong-trinh\thu-vien.tar.gz" -C "%TAM%" || goto hong
+rem Neu mo hai cua so cung luc thi cua so kia co the da xong truoc.
+if exist "node_modules" goto du
+move "%TAM%\node_modules" "node_modules" >nul 2>nul
+if not exist "node_modules\@zeppos\zeus-cli\bin\main.js" goto hong
 goto du
 
 :cainpm
 if not exist "package.json" goto thieu
 where npm >nul 2>nul || goto thieunode
 echo Lan dau mo: dang tai thu vien, co the mat vai phut. Dung dong cua so nay...
-call npm install --ignore-scripts --no-audit --no-fund || goto hong
+call npm ci --ignore-scripts --no-audit --no-fund || goto hong
 
 :du
+for /d %%d in ("chuong-trinh\tam*") do rmdir /s /q "%%d" >nul 2>nul
 set "CHAY=%~dp0chuong-trinh\node.exe"
 if exist "%CHAY%" goto mo
 set "CHAY=node"

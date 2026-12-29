@@ -3,11 +3,13 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 const goc = new URL('../', import.meta.url)
 const load = (f) => import('data:text/javascript;base64,' + fs.readFileSync(new URL('watchface/' + f, goc)).toString('base64'))
-const { batteryLevel, batteryStep, isDaytime, dateLayout } = await load('logic.js')
+const { batteryLevel, batteryStep, cleanPercent, isDaytime, dateLayout } = await load('logic.js')
 
 // mốc pin và hình pin
 assert.deepEqual([100, 51, 50, 31, 30, 16, 15, 6, 5, 0].map(batteryLevel), [0, 0, 1, 1, 2, 2, 3, 3, 4, 4])
 assert.deepEqual([100, 96, 95, 51, 50, 5, 1, 0].map(batteryStep), [20, 20, 19, 11, 10, 1, 1, 1])
+
+assert.deepEqual([80, '80', 0, -5, 250, 49.6, NaN, null, undefined, 'x', Infinity].map(cleanPercent), [80, 80, 0, 0, 100, 50, null, null, null, null, null])
 
 // ngày / đêm
 const tide = (rh, rm, sh, sm) => ({ count: 1, data: [{ sunrise: { hour: rh, minute: rm }, sunset: { hour: sh, minute: sm } }] })
@@ -24,6 +26,8 @@ assert.deepEqual(Object.keys(app.targets), thietBi.map((x) => x.ma))
 const ma = thietBi.flatMap((x) => x.nguon)
 assert.equal(new Set(ma).size, ma.length, 'một mã thiết bị nằm ở hai cỡ')
 for (const x of thietBi) {
+  assert.ok(Object.keys(x.mau).length, x.ma + ' không có mẫu nào')
+  for (const t in x.mau) assert.ok(x.mau[t].length && x.mau[t].every((n) => x.nguon.includes(n)), t + ': mã thiết bị sai cỡ')
   const { W, H, K, POS, SIZE, WEEK_W, SLOTS } = await load(x.ma + '/kich-thuoc.js')
   assert.deepEqual([W, H], [x.W, x.H])
   assert.deepEqual(app.targets[x.ma].platforms.map((p) => p.deviceSource), x.nguon)
