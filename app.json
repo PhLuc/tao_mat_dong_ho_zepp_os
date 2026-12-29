@@ -2,30 +2,263 @@
   "configVersion": "v2",
   "app": {
     "appId": 28126,
-    "appName": "Hai Dua",
+    "appName": "Photo Day Night",
     "appType": "watchface",
-    "version": { "code": 3, "name": "1.0.2" },
+    "version": {
+      "code": 10,
+      "name": "2.0.0"
+    },
     "icon": "images/preview.png",
     "vender": "personal",
-    "description": "Photo watch face with day and night backgrounds"
+    "description": "Photo watch face with day, night and always-on pictures"
   },
   "permissions": [],
   "runtime": {
-    "apiVersion": { "compatible": "1.0.0", "target": "1.0.1", "minVersion": "1.0.0" }
-  },
-  "targets": {
-    "balance-2": {
-      "module": {
-        "watchface": { "path": "watchface/index", "main": 1, "editable": 1, "lockscreen": 1 }
-      },
-      "platforms": [
-        { "name": "balance-2", "deviceSource": 9568512 },
-        { "name": "balance-2", "deviceSource": 9568513 },
-        { "name": "balance-2", "deviceSource": 9568515 }
-      ],
-      "designWidth": 480
+    "apiVersion": {
+      "compatible": "1.0.0",
+      "target": "1.0.1",
+      "minVersion": "1.0.0"
     }
   },
-  "i18n": { "en-US": { "appName": "Hai Dua" } },
+  "targets": {
+    "tron-480": {
+      "module": {
+        "watchface": {
+          "path": "watchface/tron-480/index",
+          "main": 1,
+          "editable": 1,
+          "lockscreen": 1
+        }
+      },
+      "platforms": [
+        { "name": "tron-480", "deviceSource": 229 },
+        { "name": "tron-480", "deviceSource": 230 },
+        { "name": "tron-480", "deviceSource": 242 },
+        { "name": "tron-480", "deviceSource": 6095106 },
+        { "name": "tron-480", "deviceSource": 8126720 },
+        { "name": "tron-480", "deviceSource": 8126721 },
+        { "name": "tron-480", "deviceSource": 8126727 },
+        { "name": "tron-480", "deviceSource": 8519936 },
+        { "name": "tron-480", "deviceSource": 8519937 },
+        { "name": "tron-480", "deviceSource": 8519939 },
+        { "name": "tron-480", "deviceSource": 8716544 },
+        { "name": "tron-480", "deviceSource": 8716545 },
+        { "name": "tron-480", "deviceSource": 8716547 },
+        { "name": "tron-480", "deviceSource": 9437441 },
+        { "name": "tron-480", "deviceSource": 9568512 },
+        { "name": "tron-480", "deviceSource": 9568513 },
+        { "name": "tron-480", "deviceSource": 9568515 },
+        { "name": "tron-480", "deviceSource": 9978112 },
+        { "name": "tron-480", "deviceSource": 9978113 },
+        { "name": "tron-480", "deviceSource": 10486016 },
+        { "name": "tron-480", "deviceSource": 10486017 },
+        { "name": "tron-480", "deviceSource": 10486019 },
+        { "name": "tron-480", "deviceSource": 10551552 },
+        { "name": "tron-480", "deviceSource": 10551553 },
+        { "name": "tron-480", "deviceSource": 10551555 },
+        { "name": "tron-480", "deviceSource": 10813697 },
+        { "name": "tron-480", "deviceSource": 10813699 },
+        { "name": "tron-480", "deviceSource": 10879232 },
+        { "name": "tron-480", "deviceSource": 10879233 },
+        { "name": "tron-480", "deviceSource": 10879235 },
+        { "name": "tron-480", "deviceSource": 11075840 },
+        { "name": "tron-480", "deviceSource": 11075841 },
+        { "name": "tron-480", "deviceSource": 11092224 },
+        { "name": "tron-480", "deviceSource": 11092225 },
+        { "name": "tron-480", "deviceSource": 11141376 },
+        { "name": "tron-480", "deviceSource": 11141377 },
+        { "name": "tron-480", "deviceSource": 11141379 },
+        { "name": "tron-480", "deviceSource": 11145472 },
+        { "name": "tron-480", "deviceSource": 11145473 },
+        { "name": "tron-480", "deviceSource": 11145475 }
+      ],
+      "designWidth": 480
+    },
+    "tron-466": {
+      "module": {
+        "watchface": {
+          "path": "watchface/tron-466/index",
+          "main": 1,
+          "editable": 1,
+          "lockscreen": 1
+        }
+      },
+      "platforms": [
+        { "name": "tron-466", "deviceSource": 7864577 },
+        { "name": "tron-466", "deviceSource": 7930112 },
+        { "name": "tron-466", "deviceSource": 7930113 },
+        { "name": "tron-466", "deviceSource": 8913152 },
+        { "name": "tron-466", "deviceSource": 8913153 },
+        { "name": "tron-466", "deviceSource": 8913155 },
+        { "name": "tron-466", "deviceSource": 8913159 },
+        { "name": "tron-466", "deviceSource": 10092800 },
+        { "name": "tron-466", "deviceSource": 10092801 },
+        { "name": "tron-466", "deviceSource": 10092803 },
+        { "name": "tron-466", "deviceSource": 10092807 },
+        { "name": "tron-466", "deviceSource": 10617091 },
+        { "name": "tron-466", "deviceSource": 10682624 },
+        { "name": "tron-466", "deviceSource": 10682625 },
+        { "name": "tron-466", "deviceSource": 10682627 },
+        { "name": "tron-466", "deviceSource": 10944768 },
+        { "name": "tron-466", "deviceSource": 10944769 },
+        { "name": "tron-466", "deviceSource": 10944771 },
+        { "name": "tron-466", "deviceSource": 10948867 },
+        { "name": "tron-466", "deviceSource": 11010304 },
+        { "name": "tron-466", "deviceSource": 11010305 },
+        { "name": "tron-466", "deviceSource": 11010307 },
+        { "name": "tron-466", "deviceSource": 11403520 },
+        { "name": "tron-466", "deviceSource": 11403521 }
+      ],
+      "designWidth": 466
+    },
+    "tron-454": {
+      "module": {
+        "watchface": {
+          "path": "watchface/tron-454/index",
+          "main": 1,
+          "editable": 1,
+          "lockscreen": 1
+        }
+      },
+      "platforms": [
+        { "name": "tron-454", "deviceSource": 226 },
+        { "name": "tron-454", "deviceSource": 227 },
+        { "name": "tron-454", "deviceSource": 418 },
+        { "name": "tron-454", "deviceSource": 419 },
+        { "name": "tron-454", "deviceSource": 6553856 },
+        { "name": "tron-454", "deviceSource": 6553857 },
+        { "name": "tron-454", "deviceSource": 8192256 },
+        { "name": "tron-454", "deviceSource": 8192257 }
+      ],
+      "designWidth": 454
+    },
+    "tron-416": {
+      "module": {
+        "watchface": {
+          "path": "watchface/tron-416/index",
+          "main": 1,
+          "editable": 1,
+          "lockscreen": 1
+        }
+      },
+      "platforms": [
+        { "name": "tron-416", "deviceSource": 251 },
+        { "name": "tron-416", "deviceSource": 414 },
+        { "name": "tron-416", "deviceSource": 415 }
+      ],
+      "designWidth": 416
+    },
+    "tron-360": {
+      "module": {
+        "watchface": {
+          "path": "watchface/tron-360/index",
+          "main": 1,
+          "editable": 1,
+          "lockscreen": 1
+        }
+      },
+      "platforms": [
+        { "name": "tron-360", "deviceSource": 8388864 },
+        { "name": "tron-360", "deviceSource": 8388865 }
+      ],
+      "designWidth": 360
+    },
+    "vuong-432x514": {
+      "module": {
+        "watchface": {
+          "path": "watchface/vuong-432x514/index",
+          "main": 1,
+          "editable": 1,
+          "lockscreen": 1
+        }
+      },
+      "platforms": [
+        { "name": "vuong-432x514", "deviceSource": 11206915 }
+      ],
+      "designWidth": 432
+    },
+    "vuong-390x450": {
+      "module": {
+        "watchface": {
+          "path": "watchface/vuong-390x450/index",
+          "main": 1,
+          "editable": 1,
+          "lockscreen": 1
+        }
+      },
+      "platforms": [
+        { "name": "vuong-390x450", "deviceSource": 224 },
+        { "name": "vuong-390x450", "deviceSource": 225 },
+        { "name": "vuong-390x450", "deviceSource": 7995648 },
+        { "name": "vuong-390x450", "deviceSource": 7995649 },
+        { "name": "vuong-390x450", "deviceSource": 8257793 },
+        { "name": "vuong-390x450", "deviceSource": 8323328 },
+        { "name": "vuong-390x450", "deviceSource": 8323329 },
+        { "name": "vuong-390x450", "deviceSource": 9502977 },
+        { "name": "vuong-390x450", "deviceSource": 9765120 },
+        { "name": "vuong-390x450", "deviceSource": 9765121 },
+        { "name": "vuong-390x450", "deviceSource": 9830656 },
+        { "name": "vuong-390x450", "deviceSource": 9830657 },
+        { "name": "vuong-390x450", "deviceSource": 9830659 },
+        { "name": "vuong-390x450", "deviceSource": 10158337 },
+        { "name": "vuong-390x450", "deviceSource": 10223872 },
+        { "name": "vuong-390x450", "deviceSource": 10223873 },
+        { "name": "vuong-390x450", "deviceSource": 10223875 }
+      ],
+      "designWidth": 390
+    },
+    "vuong-336x384": {
+      "module": {
+        "watchface": {
+          "path": "watchface/vuong-336x384/index",
+          "main": 1,
+          "editable": 1,
+          "lockscreen": 1
+        }
+      },
+      "platforms": [
+        { "name": "vuong-336x384", "deviceSource": 246 },
+        { "name": "vuong-336x384", "deviceSource": 247 }
+      ],
+      "designWidth": 336
+    },
+    "vuong-320x380": {
+      "module": {
+        "watchface": {
+          "path": "watchface/vuong-320x380/index",
+          "main": 1,
+          "editable": 1,
+          "lockscreen": 1
+        }
+      },
+      "platforms": [
+        { "name": "vuong-320x380", "deviceSource": 8454400 },
+        { "name": "vuong-320x380", "deviceSource": 8454401 },
+        { "name": "vuong-320x380", "deviceSource": 8782081 },
+        { "name": "vuong-320x380", "deviceSource": 8782088 },
+        { "name": "vuong-320x380", "deviceSource": 8782089 }
+      ],
+      "designWidth": 320
+    },
+    "thanh-194x368": {
+      "module": {
+        "watchface": {
+          "path": "watchface/thanh-194x368/index",
+          "main": 1,
+          "editable": 1,
+          "lockscreen": 1
+        }
+      },
+      "platforms": [
+        { "name": "thanh-194x368", "deviceSource": 254 }
+      ],
+      "designWidth": 194
+    }
+  },
+  "i18n": {
+    "en-US": {
+      "appName": "Photo Day Night"
+    }
+  },
   "defaultLanguage": "en-US"
 }

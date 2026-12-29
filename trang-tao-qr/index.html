@@ -4,8 +4,10 @@
 *{box-sizing:border-box}body{margin:0;background:#191d26;color:#eceadf;font:500 16px/1.5 "Segoe UI",system-ui,sans-serif}
 main{max-width:1120px;margin:0 auto;padding:26px 20px 60px}h1{font-size:25px;margin:0 0 4px}p{margin:0;color:#b4b8c3}
 .o3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin:24px 0}
+.tren{display:flex;gap:18px;flex-wrap:wrap;margin-top:20px}.tren label{display:grid;gap:5px;font-size:14px;color:#b4b8c3;flex:1;min-width:230px;max-width:360px}.tren select,.tren input{width:100%;font:600 16px/1.3 "Segoe UI",system-ui,sans-serif;color:#eceadf;background:#2b3240;border:1px solid #4a5263;border-radius:9px;padding:10px 12px}
+.bt{cursor:pointer;display:inline-flex;gap:9px;align-items:center}.bt input{width:19px;height:19px;accent-color:#ffd58a;margin:0}.mh b{display:none;position:absolute;inset:0;place-items:center;font-size:19px;background:rgba(10,12,18,.82)}.taton .mh b{display:grid}.taton .mh{pointer-events:none}.taton .nut,.taton .zoom{visibility:hidden}
 .o{text-align:center}.o h2{font-size:18px;margin:0 0 10px}.o .gc{font-size:14px;min-height:42px;margin-top:8px}
-.mh{position:relative;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#000;box-shadow:0 0 0 2px #4c5362;touch-action:none;cursor:pointer}
+.mh{position:relative;width:100%;aspect-ratio:1;border-radius:50%;margin:0 auto;overflow:hidden;background:#000;box-shadow:0 0 0 2px #4c5362;touch-action:none;cursor:pointer}
 .mh.co{cursor:grab}.mh.keo{box-shadow:0 0 0 4px #ffd58a}.mh canvas,.mh img,.mh i{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .sang i{background:linear-gradient(180deg,rgba(18,42,74,.40) 0,rgba(18,42,74,0) 36%),linear-gradient(180deg,rgba(24,22,24,0) 62%,rgba(24,22,24,.62) 76%,rgba(24,22,24,.72) 100%)}
 .toi i{background:linear-gradient(180deg,rgba(8,10,28,0) 60%,rgba(8,10,28,.60) 78%,rgba(8,10,28,.72) 100%)}
@@ -20,63 +22,73 @@ ol{margin:0;padding-left:22px}li{margin:6px 0}.loi{color:#ff9d95;white-space:pre
 @media(max-width:760px){.o3{grid-template-columns:1fr;max-width:380px;margin-inline:auto}}
 </style></head><body><main>
 <h1>Tạo mã QR mặt đồng hồ</h1><p>Thả ảnh vào từng ô, hoặc bấm vào ô để chọn ảnh. Ô nào bỏ trống thì dùng ảnh mặc định hoặc tự tạo từ ảnh ban ngày.</p>
+<div class="tren"><label>Đồng hồ của bạn<select id="dh"></select></label><label>Tên mặt đồng hồ<input id="ten" maxlength="24" placeholder="Photo Day Night"></label></div>
 <div class="o3" id="o3"></div>
 <div class="duoi"><button class="chinh" id="tao">Tạo mã QR</button><div><p id="tk">Đang kiểm tra tài khoản Zepp… Lần đầu có thể mất 1–2 phút.</p><p id="tb" role="status"></p></div><button id="dn" style="margin-left:auto">Đổi tài khoản</button></div>
-<div id="kq" hidden><canvas id="qr" aria-label="Mã QR để quét bằng app Zepp"></canvas><div><h2 style="margin:0 0 6px;font-size:19px">Quét bằng app Zepp</h2><ol><li>Mở app Zepp, vào trang Balance 2, kéo xuống cuối.</li><li>Chọn Developer Mode, rồi Scan.</li><li>Quét mã này và bấm Install.</li></ol><p style="margin-top:8px" id="han"></p><div class="nut" style="justify-content:flex-start"><button id="luu">Lưu ảnh mã QR</button></div></div></div>
+<div id="kq" hidden><canvas id="qr" aria-label="Mã QR để quét bằng app Zepp"></canvas><div><h2 style="margin:0 0 6px;font-size:19px">Quét bằng app Zepp</h2><ol><li>Mở app Zepp, vào trang đồng hồ của bạn, kéo xuống cuối.</li><li>Chọn Developer Mode, rồi Scan.</li><li>Quét mã này và bấm Install.</li></ol><p style="margin-top:8px" id="han"></p><div class="nut" style="justify-content:flex-start"><button id="luu">Lưu ảnh mã QR</button></div></div></div>
 </main><input type="file" id="tep" accept="image/*" hidden>
 <script>
-const $=i=>document.getElementById(i),N=480,O={sang:{ten:'☀ Ban ngày'},toi:{ten:'🌙 Ban đêm'},aod:{ten:'Màn hình luôn bật (AOD)'}},goc={};
-let dang=null;
-for(const k in O){const e=document.createElement('div');e.className='o '+k;e.innerHTML=`<h2>${O[k].ten}</h2><div class="mh" tabindex="0" role="button" aria-label="Chọn ảnh ${O[k].ten}"><canvas width="480" height="480"></canvas><i></i><img alt="" src="/lop-phu${k=='aod'?'-aod':''}.png"></div>
+const $=i=>document.getElementById(i),O={sang:{ten:'☀ Ban ngày'},toi:{ten:'🌙 Ban đêm',tat:1},aod:{ten:'Màn hình luôn bật (AOD)',tat:1}},CO={};
+let dang=null,KC={W:480,H:480,bo:240,tren:136,duoi:385},goc={};
+for(const k in O){const e=document.createElement('div');e.className='o '+k;e.innerHTML=`<h2>${O[k].tat?`<label class="bt"><input type="checkbox" checked><span>${O[k].ten}</span></label>`:O[k].ten}</h2><div class="mh" tabindex="0" role="button" aria-label="Chọn ảnh ${O[k].ten}"><canvas></canvas><i></i><img alt=""><b>Đã tắt</b></div>
 <div class="zoom" hidden><span>Phóng to</span><input type="range" min="100" max="400" value="100" aria-label="Phóng to ảnh ${O[k].ten}"></div><div class="nut"><button data-l="chon">Chọn ảnh</button>${k=='aod'?'<select hidden aria-label="Kiểu hình AOD"><option value="net">Nét vẽ</option><option value="giu">Giữ nguyên</option><option value="mo">Làm mờ</option></select>':''}<button data-l="bo" hidden>Bỏ ảnh</button></div><p class="gc"></p>`;
- $('o3').append(e);const o=O[k];Object.assign(o,{k,e,mh:e.querySelector('.mh'),cv:e.querySelector('canvas'),zoom:e.querySelector('.zoom'),r:e.querySelector('input'),bo:e.querySelector('[data-l=bo]'),gc:e.querySelector('.gc'),sel:e.querySelector('select'),im:null,x:.5,y:.5});
+ $('o3').append(e);const o=O[k];Object.assign(o,{k,e,mh:e.querySelector('.mh'),cv:e.querySelector('canvas'),zoom:e.querySelector('.zoom'),r:e.querySelector('[type=range]'),bo:e.querySelector('[data-l=bo]'),gc:e.querySelector('.gc'),sel:e.querySelector('select'),lop:e.querySelector('img'),cb:e.querySelector('[type=checkbox]'),im:null,x:.5,y:.5});
  const chon=()=>{dang=o;$('tep').value='';$('tep').click()};
- e.querySelector('[data-l=chon]').onclick=chon;o.bo.onclick=()=>{o.im=null;ve()};if(o.sel)o.sel.onchange=ve;
+ e.querySelector('[data-l=chon]').onclick=chon;o.bo.onclick=()=>{o.im=null;ve()};if(o.sel)o.sel.onchange=ve;if(o.cb)o.cb.onchange=ve;
  o.mh.onkeydown=ev=>{if(ev.key=='Enter'||ev.key==' '){ev.preventDefault();chon()}else if(o.im&&ev.key.startsWith('Arrow')){ev.preventDefault();doi(o,{ArrowLeft:10,ArrowRight:-10}[ev.key]||0,{ArrowUp:10,ArrowDown:-10}[ev.key]||0);ve()}};
  o.r.oninput=ve;o.mh.addEventListener('wheel',ev=>{if(!o.im)return;ev.preventDefault();o.r.value=+o.r.value-ev.deltaY/8;ve()},{passive:false});
- o.mh.onpointerdown=ev=>{if(ev.button)return;let X=ev.clientX,Y=ev.clientY,di=0;const s=N/o.mh.clientWidth;const mv=v=>{const a=v.clientX-X,b=v.clientY-Y;di+=Math.abs(a)+Math.abs(b);X=v.clientX;Y=v.clientY;if(o.im){doi(o,a*s,b*s);ve()}},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(di<5&&!o.im)chon()};addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)};
+ o.mh.onpointerdown=ev=>{if(ev.button)return;let X=ev.clientX,Y=ev.clientY,di=0;const s=KC.W/o.mh.clientWidth;const mv=v=>{const a=v.clientX-X,b=v.clientY-Y;di+=Math.abs(a)+Math.abs(b);X=v.clientX;Y=v.clientY;if(o.im){doi(o,a*s,b*s);ve()}},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(di<5&&!o.im)chon()};addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)};
  e.ondragover=ev=>{ev.preventDefault();o.mh.classList.add('keo')};e.ondragleave=()=>o.mh.classList.remove('keo');e.ondrop=ev=>{ev.preventDefault();o.mh.classList.remove('keo');nap(o,ev.dataTransfer.files[0])}}
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault());
 $('tep').onchange=e=>nap(dang,e.target.files[0]);
 const bao=(t,l)=>{$('tb').textContent=t;$('tb').className=l?'loi':''};
 async function nap(o,f){if(!f)return;let b;try{b=await createImageBitmap(f,{imageOrientation:'from-image'})}catch{return bao('Không mở được tệp này. Hãy dùng ảnh JPG, PNG hoặc WebP. Ảnh HEIC của iPhone cần đổi sang JPG trước.',1)}
  bao('');o.im=b;o.x=o.y=.5;o.r.value=100;if(o.sel){const c=cat(o);o.sel.value=sangBao(c)<.12?'giu':'net'}ve()}
-/*XU-LY-ANH*/const kt=o=>{const s=Math.max(N/o.im.width,N/o.im.height)*o.r.value/100;return[o.im.width*s,o.im.height*s]};
-function doi(o,a,b){const[w,h]=kt(o);if(w>N)o.x=Math.min(1,Math.max(0,o.x-a/(w-N)));if(h>N)o.y=Math.min(1,Math.max(0,o.y-b/(h-N)))}
-const moi=()=>{const c=document.createElement('canvas');c.width=c.height=N;return c};
-function cat(o){const c=moi(),g=c.getContext('2d',{willReadFrequently:true}),[w,h]=kt(o);g.imageSmoothingQuality='high';g.fillRect(0,0,N,N);g.drawImage(o.im,(N-w)*o.x,(N-h)*o.y,w,h);return c}
-// phần trăm điểm sáng trong mặt tròn
-function sangBao(c){const d=c.getContext('2d').getImageData(0,0,N,N).data;let n=0,t=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++){if((x-239.5)**2+(y-239.5)**2>57600)continue;t++;const i=(y*N+x)*4;if(Math.max(d[i],d[i+1],d[i+2])>18)n++}return n/t}
-function toiHoa(c){const r=moi(),g=r.getContext('2d');g.drawImage(c,0,0);const m=g.getImageData(0,0,N,N),d=m.data;for(let i=0;i<d.length;i+=4){const l=(d[i]+d[i+1]+d[i+2])/3*.3;d[i]=(d[i]*.7+l)*.42;d[i+1]=(d[i+1]*.7+l)*.48;d[i+2]=(d[i+2]*.7+l)*.72}g.putImageData(m,0,0);return r}
-function lamAod(c,kieu){const r=moi(),g=r.getContext('2d',{willReadFrequently:true}),goc=c.getContext('2d').getImageData(0,0,N,N).data,m=g.createImageData(N,N),d=m.data;let L=null,ng=0;
- if(kieu=='net'){const mo=s=>{const q=moi(),h=q.getContext('2d',{willReadFrequently:true});h.filter=`grayscale(1) blur(${s}px)`;h.drawImage(c,-6,-6,N+12,N+12);return h.getImageData(0,0,N,N).data},a=mo(1),b=mo(2.6);L=new Float32Array(N*N);const v=[];
-  for(let i=0;i<N*N;i++){L[i]=Math.max(0,b[i*4]-a[i*4]);const x=i%N,y=i/N|0;if(y>140&&y<385&&(x-239.5)**2+(y-239.5)**2<57600)v.push(L[i])}
-  v.sort((p,q)=>q-p);ng=Math.max(2.5,v[Math.min(v.length-1,Math.round(.048*Math.PI*57600))])}   // giữ khoảng 5% màn hình, chừa phần còn lại cho giờ và số
- for(let y=0;y<N;y++){const f=Math.min(1,Math.max(0,(y-136)/14))*Math.min(1,Math.max(0,(385-y)/40));for(let x=0;x<N;x++){const i=y*N+x,j=i*4;let k=f;if(kieu=='mo')k*=.35;if(kieu=='net'){k*=Math.min(1,Math.max(0,(L[i]-ng)/ng*1.6));const t=Math.max(goc[j],goc[j+1],goc[j+2],1);for(let q=0;q<3;q++)d[j+q]=(goc[j+q]/t*.55+.45)*215*k}else for(let q=0;q<3;q++)d[j+q]=goc[j+q]*k;if(Math.max(d[j],d[j+1],d[j+2])<13)d[j]=d[j+1]=d[j+2]=0;d[j+3]=255}}
+/*XU-LY-ANH*/// KC: W, H cỡ màn hình; bo: bán kính góc; tren, duoi: khoảng trống giữa giờ và hàng số liệu của AOD
+const trong=(x,y)=>{const c=KC.W/2,d=KC.H/2,a=Math.max(0,Math.abs(x+.5-c)-(c-KC.bo)),b=Math.max(0,Math.abs(y+.5-d)-(d-KC.bo));return a*a+b*b<=KC.bo*KC.bo};
+const kt=o=>{const s=Math.max(KC.W/o.im.width,KC.H/o.im.height)*o.r.value/100;return[o.im.width*s,o.im.height*s]};
+function doi(o,a,b){const[w,h]=kt(o);if(w>KC.W)o.x=Math.min(1,Math.max(0,o.x-a/(w-KC.W)));if(h>KC.H)o.y=Math.min(1,Math.max(0,o.y-b/(h-KC.H)))}
+const moi=()=>{const c=document.createElement('canvas');c.width=KC.W;c.height=KC.H;return c};
+function cat(o){const c=moi(),g=c.getContext('2d',{willReadFrequently:true}),[w,h]=kt(o);g.imageSmoothingQuality='high';g.fillRect(0,0,KC.W,KC.H);g.drawImage(o.im,(KC.W-w)*o.x,(KC.H-h)*o.y,w,h);return c}
+// phần điểm sáng trong mặt đồng hồ
+function sangBao(c){const W=KC.W,H=KC.H,d=c.getContext('2d').getImageData(0,0,W,H).data;let n=0,t=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!trong(x,y))continue;t++;const i=(y*W+x)*4;if(Math.max(d[i],d[i+1],d[i+2])>18)n++}return n/t}
+function toiHoa(c){const r=moi(),g=r.getContext('2d');g.drawImage(c,0,0);const m=g.getImageData(0,0,KC.W,KC.H),d=m.data;for(let i=0;i<d.length;i+=4){const l=(d[i]+d[i+1]+d[i+2])/3*.3;d[i]=(d[i]*.7+l)*.42;d[i+1]=(d[i+1]*.7+l)*.48;d[i+2]=(d[i+2]*.7+l)*.72}g.putImageData(m,0,0);return r}
+function lamAod(c,kieu){const W=KC.W,H=KC.H,r=moi(),g=r.getContext('2d',{willReadFrequently:true}),goc=c.getContext('2d').getImageData(0,0,W,H).data,m=g.createImageData(W,H),d=m.data;let L=null,ng=0;
+ if(kieu=='net'){const q=W/480,mo=s=>{const e=moi(),h=e.getContext('2d',{willReadFrequently:true});h.filter=`grayscale(1) blur(${s}px)`;h.drawImage(c,-6,-6,W+12,H+12);return h.getImageData(0,0,W,H).data},a=mo(Math.max(.7,q)),b=mo(Math.max(1.8,2.6*q));L=new Float32Array(W*H);const v=[];let t=0;
+  for(let i=0;i<W*H;i++){L[i]=Math.max(0,b[i*4]-a[i*4]);const x=i%W,y=i/W|0;if(!trong(x,y))continue;t++;if(y>KC.tren+4&&y<KC.duoi)v.push(L[i])}
+  v.sort((p,q)=>q-p);ng=Math.max(2.5,v[Math.min(v.length-1,Math.round(.048*t))])}   // giữ khoảng 5% màn hình, chừa phần còn lại cho giờ và số
+ for(let y=0;y<H;y++){const f=Math.min(1,Math.max(0,(y-KC.tren)/14))*Math.min(1,Math.max(0,(KC.duoi-y)/40));for(let x=0;x<W;x++){const i=y*W+x,j=i*4;let k=f;if(kieu=='mo')k*=.35;if(kieu=='net'){k*=Math.min(1,Math.max(0,(L[i]-ng)/ng*1.6));const t=Math.max(goc[j],goc[j+1],goc[j+2],1);for(let q=0;q<3;q++)d[j+q]=(goc[j+q]/t*.55+.45)*215*k}else for(let q=0;q<3;q++)d[j+q]=goc[j+q]*k;if(Math.max(d[j],d[j+1],d[j+2])<13)d[j]=d[j+1]=d[j+2]=0;d[j+3]=255}}
  g.putImageData(m,0,0);return r}
 /*HET-XU-LY-ANH*/
 const png=c=>c.toDataURL('image/png');
 // lớp tối phía sau số liệu, giống hệt phần xem thử
 const LOP={sang:[[0,'18,42,74',.4,.36,0],[.62,'24,22,24',0,.76,.62,1,.72]],toi:[[.6,'8,10,28',0,.78,.6,1,.72]]};
-function nen(c,k){const r=moi(),g=r.getContext('2d');g.drawImage(c,0,0,N,N);for(const [a,m,...v] of LOP[k]){const l=g.createLinearGradient(0,0,0,N);l.addColorStop(a,`rgba(${m},${v[0]})`);for(let i=1;i<v.length;i+=2)l.addColorStop(v[i],`rgba(${m},${v[i+1]})`);g.fillStyle=l;g.fillRect(0,0,N,N)}return r}
-function rgb(c){const d=c.getContext('2d').getImageData(0,0,N,N).data,b=new Uint8Array(N*N*3);for(let i=0,j=0;i<d.length;i+=4){b[j++]=d[i];b[j++]=d[i+1];b[j++]=d[i+2]}let t='';for(let i=0;i<b.length;i+=32766)t+=String.fromCharCode(...b.subarray(i,i+32766));return btoa(t)}
-function matna(c){const r=moi(),g=r.getContext('2d');g.drawImage(c,0,0);g.fillStyle='rgba(0,0,0,.66)';g.fillRect(0,0,N,N);g.globalCompositeOperation='destination-in';g.drawImage(goc.matna,0,0);return png(r)}
-function daidien(c){const r=document.createElement('canvas');r.width=r.height=324;const g=r.getContext('2d');g.imageSmoothingQuality='high';g.beginPath();g.arc(162,162,162,0,7);g.clip();g.drawImage(c,0,0,324,324);g.drawImage(O.sang.e.querySelector('img'),0,0,324,324);return png(r)}
+function nen(c,k){const r=moi(),g=r.getContext('2d');g.drawImage(c,0,0,KC.W,KC.H);for(const [a,m,...v] of LOP[k]){const l=g.createLinearGradient(0,0,0,KC.H);l.addColorStop(a,`rgba(${m},${v[0]})`);for(let i=1;i<v.length;i+=2)l.addColorStop(v[i],`rgba(${m},${v[i+1]})`);g.fillStyle=l;g.fillRect(0,0,KC.W,KC.H)}return r}
+function rgb(c){const d=c.getContext('2d').getImageData(0,0,KC.W,KC.H).data,b=new Uint8Array(KC.W*KC.H*3);for(let i=0,j=0;i<d.length;i+=4){b[j++]=d[i];b[j++]=d[i+1];b[j++]=d[i+2]}let t='';for(let i=0;i<b.length;i+=32766)t+=String.fromCharCode(...b.subarray(i,i+32766));return btoa(t)}
+function matna(c){const r=moi(),g=r.getContext('2d');g.drawImage(c,0,0);g.fillStyle='rgba(0,0,0,.66)';g.fillRect(0,0,KC.W,KC.H);g.globalCompositeOperation='destination-in';g.drawImage(goc.matna,0,0);return png(r)}
+function daidien(c){const[w,h]=KC.nho,r=document.createElement('canvas');r.width=w;r.height=h;const g=r.getContext('2d');g.imageSmoothingQuality='high';g.beginPath();g.roundRect(0,0,w,h,KC.bo*w/KC.W);g.clip();g.drawImage(c,0,0,w,h);g.drawImage(O.sang.lop,0,0,w,h);return png(r)}
 function ve(){const S=O.sang,T=O.toi,A=O.aod;for(const k in O){const o=O[k];o.zoom.hidden=o.bo.hidden=!o.im;if(o.sel)o.sel.hidden=!o.im;o.mh.classList.toggle('co',!!o.im)}
- const dat=(o,c)=>{o.ra=c;const g=o.cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,N,N);if(c)g.drawImage(c,0,0,N,N)};
+ const dat=(o,c)=>{o.ra=c;const g=o.cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,KC.W,KC.H);if(c)g.drawImage(c,0,0,KC.W,KC.H)};for(const o of[T,A])o.e.classList.toggle('taton',!o.cb.checked);
  dat(S,S.im?cat(S):goc.sang);S.gc.textContent=S.im?'Kéo ảnh để mặt người không bị số che.':'Đang dùng ảnh mặc định.';
  dat(T,T.im?cat(T):S.im?toiHoa(S.ra):goc.toi);T.gc.textContent=T.im?'Kéo ảnh để căn lại.':S.im?'Tự làm tối từ ảnh ban ngày.':'Đang dùng ảnh mặc định.';
  dat(A,A.im?lamAod(cat(A),A.sel.value):S.im?null:goc.aod);
- if(A.im){const n=sangBao(A.ra)*100;A.gc.textContent=`Hình chiếm ${n.toFixed(0)}% màn hình. `+(n>6?'Hơi sáng, sẽ tốn pin hơn. Chọn “Nét vẽ” để đỡ tốn.':'Mức này ổn cho pin.')}else A.gc.textContent=S.im?'Chỉ có giờ, ngày và số liệu trên nền đen.':'Đang dùng nét vẽ mặc định.';$('kq').hidden=true}
+ if(A.im){const n=sangBao(A.ra)*100;A.gc.textContent=`Hình chiếm ${n.toFixed(0)}% màn hình. `+(n>6?'Hơi sáng, sẽ tốn pin hơn. Chọn “Nét vẽ” để đỡ tốn.':'Mức này ổn cho pin.')}else A.gc.textContent=S.im?'Chỉ có giờ, ngày và số liệu trên nền đen.':'Đang dùng nét vẽ mặc định.';if(!T.cb.checked)T.gc.textContent='Cả ngày lẫn đêm đều dùng ảnh ban ngày.';if(!A.cb.checked)A.gc.textContent='Màn hình nghỉ sẽ tối hẳn, đỡ tốn pin.';$('kq').hidden=true}
 const goi=async(u,d)=>{const r=await fetch(u,{method:d?'POST':'GET',headers:{'X-Trang':'mat-dong-ho'},body:d&&JSON.stringify(d)}),j=await r.json();if(!r.ok||j.loi)throw Error(j.loi||'Lỗi '+r.status);return j};
 let vao=false;const hienTk=t=>{vao=t.dangNhap;$('tk').textContent=vao?`Tài khoản Zepp: ${t.ten}. Phải trùng với tài khoản trong app Zepp trên điện thoại.`:'Chưa đăng nhập Zepp.';$('dn').textContent=vao?'Đổi tài khoản':'Đăng nhập Zepp';$('tao').disabled=!vao};
 const khoa=b=>{$('tao').disabled=b||!vao;$('dn').disabled=b};
 $('dn').onclick=async()=>{khoa(1);bao('Trang đăng nhập Zepp đang mở ở thẻ khác. Đăng nhập xong thì quay lại đây.');try{hienTk(await goi('/dang-nhap',{}));bao(vao?'Đăng nhập xong.':'Chưa đăng nhập được, thử lại nhé.',!vao)}catch(e){bao(e.message,1)}khoa(0)};
 $('tao').onclick=async()=>{khoa(1);$('kq').hidden=true;bao('Bắt đầu…');const t=setInterval(async()=>{try{const b=(await goi('/buoc')).buoc;if(b)bao(b)}catch{}},700);
- try{const S=O.sang,T=O.toi,A=O.aod,r=await goi('/tao',(()=>{const n=S.im&&nen(S.ra,'sang');return{sang:n&&rgb(n),matna:n&&matna(n),daidien:n&&daidien(n),toi:(T.im||S.im)&&rgb(nen(T.ra,'toi')),aod:A.im&&rgb(A.ra)}})());clearInterval(t);
+ try{const S=O.sang,T=O.toi,A=O.aod,r=await goi('/tao',(()=>{const n=S.im&&nen(S.ra,'sang');return{ma:KC.ma,ten:$('ten').value,dem:T.cb.checked,coAod:A.cb.checked,sang:n&&rgb(n),matna:n&&matna(n),daidien:n&&daidien(n),toi:T.cb.checked&&(T.im||S.im)?rgb(nen(T.ra,'toi')):null,aod:A.cb.checked&&A.im?rgb(A.ra):null}})());clearInterval(t);
   const n=r.rows.length,c=$('qr'),z=8;c.width=c.height=(n+8)*z;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#000';r.rows.forEach((d,y)=>[...d].forEach((v,x)=>{if(v=='1')g.fillRect((x+4)*z,(y+4)*z,z,z)}));
   $('han').textContent='Mã dùng được đến '+new Date(Date.now()+7*864e5).toLocaleDateString('vi-VN')+'.'+(r.macDinh?'':' Mặt này cài riêng, không ghi đè mặt mặc định.');$('kq').hidden=false;bao('Đã xong.');$('kq').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){bao(e.message,1)}clearInterval(t);khoa(0)};
 $('luu').onclick=()=>{const a=document.createElement('a');a.download='ma-qr-mat-dong-ho.png';a.href=png($('qr'));a.click()};
-Promise.all(['sang','toi','aod','matna'].map(k=>new Promise(ok=>{const i=new Image;i.onload=()=>{goc[k]=i;ok()};i.src='/'+k+'.png'}))).then(ve);
+const tai=u=>new Promise(ok=>{const i=new Image;i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u});
+async function chonCo(ma){const k=CO[ma],[a,b,c,m]=await Promise.all([...['sang','toi','aod'].map(t=>tai(`/mac-dinh/${ma}/${t}.png`)),tai(`/matna/${ma}.png`)]);KC=k;goc={sang:a,toi:b,aod:c,matna:m};
+ for(const t in O){const o=O[t];o.cv.width=k.W;o.cv.height=k.H;o.mh.style.aspectRatio=`${k.W}/${k.H}`;o.mh.style.borderRadius=`${k.bo/k.W*100}%/${k.bo/k.H*100}%`;o.mh.style.maxWidth=k.W<250?'200px':'';o.lop.src=`/lop-phu/${ma}${t=='aod'?'-aod':''}.png`;if(o.im)doi(o,0,0)}ve()}
+(async()=>{const[kc,tb]=await Promise.all(['/kich-co.json','/thiet-bi.json'].map(u=>fetch(u).then(r=>r.json())));for(const k of kc)CO[k.ma]=k;
+ const H={tron:'Màn hình tròn',vuong:'Màn hình vuông',thanh:'Vòng đeo tay'},nhom={};for(const t of tb)for(const n of t.ten)(nhom[t.hinh]??=[]).push([n,t.ma,`${t.W}×${t.H}`]);
+ $('dh').innerHTML=Object.entries(nhom).map(([h,d])=>`<optgroup label="${H[h]}">${d.sort((a,b)=>a[0].localeCompare(b[0])).map(([n,m,c])=>`<option value="${n}" data-ma="${m}">${n} (${c})</option>`).join('')}</optgroup>`).join('');
+ let cu='';try{cu=localStorage.dongHo||''}catch{}$('dh').value=[...$('dh').options].some(o=>o.value==cu)?cu:'Balance 2';
+ $('dh').onchange=()=>{const o=$('dh').selectedOptions[0];try{localStorage.dongHo=o.value}catch{}chonCo(o.dataset.ma)};$('dh').onchange()})();
 goi('/trang-thai').then(hienTk).catch(e=>{$('tk').textContent='';bao(e.message,1);$('tao').disabled=true});$('tao').disabled=true;
 </script></body></html>

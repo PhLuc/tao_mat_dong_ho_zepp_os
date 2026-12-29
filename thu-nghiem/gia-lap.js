@@ -1,6 +1,7 @@
 // Giả lập tối thiểu phần hmUI/hmSensor của Zepp OS để chạy đúng code mặt đồng hồ trong trình duyệt.
 // Đây KHÔNG phải trình giả lập chính thức: chỉ dùng để kiểm tra vị trí, số liệu và logic.
-function chay(code, tinhHuong, root) {
+function chay(code, tinhHuong, root, CO) {
+  const { W: RONG, H: CAO, bo: BO, SIZE } = CO, cx = RONG / 2, cy = CAO / 2
   const s = Object.assign({ screen: 'normal', hour: 10, minute: 9, day: 28, month: 12, year: 2026, week: 1, STEP: 8670, HEART: 86, CAL: 280, WEATHER_CURRENT: 31, UVI: 4, BATTERY: 75, HUMIDITY: 42, SUN_RISE: '06:08', SUN_SET: '17:36', DISCONNECT: false, CLOCK: false, edit: {}, tide: true }, tinhHuong)
   const errors = [], widgets = [], listeners = {}
   const LV = { ONLY_NORMAL: 1, ONAL_AOD: 2, ONLY_AOD: 2, ONLY_EDIT: 4 }
@@ -24,12 +25,12 @@ function chay(code, tinhHuong, root) {
   face.onInit(); face.build()
   if (tinhHuong.sau) { Object.assign(s, tinhHuong.sau); listeners.min && listeners.min(); listeners.bat && listeners.bat() }   // thời gian trôi sau khi đã dựng xong
 
-  const box = document.createElement('div'); box.style.cssText = 'position:relative;width:480px;height:480px;border-radius:50%;overflow:hidden;background:#000'
+  const box = document.createElement('div'); box.style.cssText = `position:relative;width:${RONG}px;height:${CAO}px;border-radius:${BO}px;overflow:hidden;background:#000`
   const jobs = [], rects = []
   const im = (src, x, y, z) => { const e = new Image(); e.style.cssText = `position:absolute;left:${x}px;top:${y}px`; e.src = root + src; jobs.push(new Promise((ok) => { e.onload = ok; e.onerror = () => { errors.push('thiếu ảnh ' + src); ok() } })); box.append(e); return e }
   const need = LV[{ normal: 'ONLY_NORMAL', aod: 'ONLY_AOD', edit: 'ONLY_EDIT' }[s.screen]]
   const W = (src) => { const [, set, n] = src.match(/images\/(.+)\/(.+)\.png/); return SIZE[set][n][0] }
-  const run = (list, x, y, space, name) => { const x0 = x; for (const p of list) { im(p, x, y); x += W(p) + space } if (name) rects.push({ name, x: x0 - space / 2, y: y + 5, r: x - space / 2, b: y + 28 }) }
+  const run = (list, x, y, space, name) => { const x0 = x; for (const p of list) { im(p, x, y); x += W(p) + space } if (name) { const [, set, n] = list[0].match(/images\/(.+)\/(.+)\.png/), h = SIZE[set][n][1], l = Math.max(4, h * .16); rects.push({ name, x: x0 - space / 2, y: y + l, r: x - space / 2, b: y + h - l }) } }
   const len = (list, space) => list.reduce((n, p) => n + W(p), 0) + space * (list.length - 1)
   const pad2 = (n) => String(n).padStart(2, '0')
   const editing = s.screen === 'edit'
@@ -40,7 +41,7 @@ function chay(code, tinhHuong, root) {
     if (edit) {
       if (!editing) continue
       if (w.type === 'WATCHFACE_EDIT_BG') im(o.bg_config[w.getProperty() - 1].preview, 0, 0)
-      else if (w.type === 'WATCHFACE_EDIT_GROUP') later.push(() => { const t = o.optional_types.find((t) => t.type === w.getProperty()); if (!t) errors.push('loại ô lạ'); im(t.preview, o.x, o.y); const on = o.edit_id === (s.selected || 103); im(on ? o.select_image : o.un_select_image, o.x, o.y); if (on) { im(o.tips_BG, o.x + o.tips_x, o.y + o.tips_y); const d = document.createElement('div'); d.textContent = t.title_en; d.style.cssText = `position:absolute;left:${o.x + o.tips_x}px;top:${o.y + o.tips_y}px;width:150px;line-height:34px;text-align:center;color:#fff;font:600 17px/34px sans-serif`; box.append(d) } })
+      else if (w.type === 'WATCHFACE_EDIT_GROUP') later.push(() => { const t = o.optional_types.find((t) => t.type === w.getProperty()); if (!t) errors.push('loại ô lạ'); im(t.preview, o.x, o.y); const on = o.edit_id === (s.selected || 103); im(on ? o.select_image : o.un_select_image, o.x, o.y); if (on) { im(o.tips_BG, o.x + o.tips_x, o.y + o.tips_y); const d = document.createElement('div'); d.textContent = t.title_en; d.style.cssText = `position:absolute;left:${o.x + o.tips_x}px;top:${o.y + o.tips_y}px;width:${o.tips_width}px;text-align:center;color:#000;font:600 18px/36px sans-serif`; box.append(d) } })
       else later.unshift(() => im(o.src, 0, 0))
       continue
     }
@@ -50,9 +51,9 @@ function chay(code, tinhHuong, root) {
     else if (w.type === 'IMG') im(o.src, o.x, o.y)
     else if (w.type === 'IMG_STATUS') { if (s[o.type]) im(o.src, o.x, o.y) }
     else if (w.type === 'IMG_LEVEL') im(o.image_array[Math.min(19, Math.max(0, Math.ceil(s[o.type] / 5) - 1))], o.x, o.y)
-    else if (w.type === 'IMG_WEEK') im(o.week_en[s.week - 1], o.x, o.y)
-    else if (w.type === 'IMG_TIME') { const t = pad2(s.hour) + pad2(s.minute); run([...t.slice(0, 2)].map((c) => o.hour_array[c]), o.hour_startX, o.hour_startY, o.hour_space); run([...t.slice(2)].map((c) => o.minute_array[c]), o.minute_startX, o.minute_startY, o.minute_space) }
-    else if (w.type === 'IMG_DATE') for (const [k, v] of [['day', pad2(s.day)], ['month', pad2(s.month)], ['year', String(s.year)]]) run([...v].map((c) => o[k + '_en_array'][c]), o[k + '_startX'], o[k + '_startY'], o[k + '_space'])
+    else if (w.type === 'IMG_WEEK') { im(o.week_en[s.week - 1], o.x, o.y); const set = o.week_en[0].match(/images\/(.+)\//)[1]; rects.push({ name: 'thứ', x: o.x + W(o.week_en[0]) - 2 - CO.WEEK_W[set][s.week - 1], y: o.y + 4, r: o.x + W(o.week_en[0]) - 2, b: o.y + SIZE[set]['1'][1] - 4 }) }
+    else if (w.type === 'IMG_TIME') { const t = pad2(s.hour) + pad2(s.minute); run([...t.slice(0, 2)].map((c) => o.hour_array[c]), o.hour_startX, o.hour_startY, o.hour_space, 'giờ'); run([...t.slice(2)].map((c) => o.minute_array[c]), o.minute_startX, o.minute_startY, o.minute_space, 'phút') }
+    else if (w.type === 'IMG_DATE') for (const [k, v] of [['day', pad2(s.day)], ['month', pad2(s.month)], ['year', String(s.year)]]) run([...v].map((c) => o[k + '_en_array'][c]), o[k + '_startX'], o[k + '_startY'], o[k + '_space'], 'ngày ' + k)
     else if (w.type === 'TEXT_IMG') {
       const v = s[o.type]; let list
       if (v === null) list = o.invalid_image ? [o.invalid_image] : []
@@ -62,12 +63,16 @@ function chay(code, tinhHuong, root) {
     }
   }
   later.forEach((f) => f())
-  // số liệu không được đè nhau hay chạm viền
-  for (const a of rects) { for (const [x, y] of [[a.x, a.y], [a.r, a.y], [a.x, a.b], [a.r, a.b]]) if (Math.hypot(x - 240, y - 240) > 237) errors.push(a.name + ' chạm viền'); for (const b of rects) if (a !== b && a.x < b.r && b.x < a.r && a.y < b.b && b.y < a.b) errors.push(a.name + ' đè ' + b.name) }
+  // số liệu không được đè nhau, không ra ngoài phần màn hình bo tròn
+  const ngoai = (x, y) => { const dx = Math.max(0, Math.abs(x - cx) - (cx - BO)), dy = Math.max(0, Math.abs(y - cy) - (cy - BO)); return Math.hypot(dx, dy) > BO - 2 || Math.abs(x - cx) > cx - 1 || Math.abs(y - cy) > cy - 1 }
+  for (const a of rects) { if ([[a.x, a.y], [a.r, a.y], [a.x, a.b], [a.r, a.b]].some(([x, y]) => ngoai(x, y))) errors.push(a.name + ' chạm viền'); for (const b of rects) if (a !== b && a.x < b.r - .5 && b.x < a.r - .5 && a.y < b.b && b.y < a.b) errors.push(a.name + ' đè ' + b.name) }
   if (s.screen === 'normal') {
-    if (taps.length !== 8) errors.push('có ' + taps.length + ' vùng chạm')
+    if (taps.length !== (s.soO === undefined ? CO.SLOTS.length : s.soO)) errors.push('có ' + taps.length + ' vùng chạm')
     for (const a of taps) for (const b of taps) if (a !== b && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) errors.push('vùng chạm đè nhau')
     if (s.tapMong && taps.map((t) => t.type).join() !== s.tapMong) errors.push('chạm sai: ' + taps.map((t) => t.type).join())
+    if (s.nenMong && !widgets.some((w) => w.type === 'IMG' && w.o.show_level === 1 && w.o.src.includes('nen/' + s.nenMong))) errors.push('sai nền')
+    if (s.pinMong && !widgets.some((w) => w.visible && w.type === 'IMG' && w.o.src === 'images/icon/' + s.pinMong + '.png')) errors.push('sai icon pin')
   } else if (taps.length) errors.push('không được chạm ở ' + s.screen)
+  if (s.khongAod && widgets.some((w) => w.o.show_level & 2)) errors.push('vẫn còn hình ở AOD')
   return Promise.all(jobs).then(() => ({ box, errors }))
 }

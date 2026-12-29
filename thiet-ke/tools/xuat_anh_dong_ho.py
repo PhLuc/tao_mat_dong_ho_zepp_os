@@ -1,132 +1,113 @@
-"""Xuất toàn bộ ảnh cho đồng hồ (số, thứ, icon, nền, khung chỉnh sửa) từ đúng bản layout đã duyệt.
-Chạy trong thư mục thiet-ke:  python tools/xuat_anh_dong_ho.py
-Kết quả: ../assets/balance-2/images/ và ../watchface/kich-thuoc.js"""
-import base64, glob, hashlib, json, os, re, shutil, subprocess, sys, tempfile
+"""Xuất toàn bộ ảnh cho đồng hồ, đủ mọi cỡ màn hình, từ đúng bản layout đã duyệt.
+Chạy trong thư mục thiet-ke:  python -X utf8 tools/xuat_anh_dong_ho.py
+Kết quả: ../assets/<cỡ>/images, ../watchface/<cỡ>/, ../trang-tao-qr/lop-phu/, ../trang-tao-qr/kich-co.json"""
+import glob, html as H5, json, os, re, shutil, subprocess, sys, tempfile
+import numpy as np
 from PIL import Image, ImageDraw
-OUT = '../assets/balance-2/images'
+sys.path.insert(0, os.path.dirname(__file__)); from bo_cuc import CO, ANH_NHO, phu_toi
 EDGE = next(p for p in [r'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', r'C:/Program Files/Microsoft/Edge/Application/msedge.exe', r'C:/Program Files/Google/Chrome/Application/chrome.exe'] if os.path.exists(p))
-b64 = lambda p: base64.b64encode(open(p, 'rb').read()).decode()
-
-html = open('xem-thu-layout.html', encoding='utf8').read()
-head, rest = html.split('<body>', 1)
+trang = open('xem-thu-layout.html', encoding='utf8').read(); head, rest = trang.split('<body>', 1)
 script = re.search(r'<script>(.*?)</script>', rest, re.S).group(1)
-script = script[:script.index('const $=i=>')].replace(re.search(r'const IMG=\{.*?\};', script, re.S).group(0), '')   # chỉ lấy icon + dữ liệu
-
-SH = 'text-shadow:0 1px 2px rgba(0,0,0,.65),0 0 3px rgba(0,0,0,.4);'
-# tên bộ số: (css, cao dòng, đệm ngang, đệm dọc, ký tự)
-SETS = {
- 'gio':    ('font:800 92px/1 Nunito;color:#fff8ea;' + SH.replace('0 1px 2px','0 1px 3px'), 92, 0, 3, '0123456789:'),
- 'gioaod': ('font:400 92px/1 Nunito;color:#dedbd2;', 92, 0, 3, '0123456789:'),
- 'ngay':   ('font:800 19px/1 Nunito;color:#fff8ea;' + SH, 19, 2, 3, '0123456789/'),
- 'ngayaod':('font:600 19px/1 Nunito;color:#a5a39d;', 19, 0, 3, '0123456789/'),
- 'so':     ('font:800 27px/1 Nunito;color:#fff8ea;' + SH, 27, 2, 3, '0123456789-%°:'),
- 'sovang': ('font:800 27px/1 Nunito;color:#ffd68a;' + SH, 27, 2, 3, '0123456789%'),
- 'sodo':   ('font:800 27px/1 Nunito;color:#ff8a82;' + SH, 27, 2, 3, '0123456789%'),
- 'aod':    ('font:600 21px/1 Nunito;color:#b3b0a8;', 21, 0, 2, '0123456789-%'),
- 'aodvang':('font:600 21px/1 Nunito;color:#ffd68a;', 21, 0, 2, '0123456789%'),
- 'aoddo':  ('font:600 21px/1 Nunito;color:#ff7a72;', 21, 0, 2, '0123456789%'),
-}
-SPACE = {'gio': 1, 'gioaod': 1, 'ngay': .5, 'ngayaod': .5, 'so': .4, 'sovang': .4, 'sodo': .4}
-NAMES = {':': 'haicham', '/': 'gach', '-': 'am', '%': 'phantram', '°': 'do'}
-WD = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY']
-
-js = script + 'const SETS=' + json.dumps({k: v for k, v in SETS.items()}) + ',SPACE=' + json.dumps(SPACE) + ',WDS=' + json.dumps(WD) + r''';
-document.fonts.load('800 92px Nunito').then(()=>Promise.all([400,600,700,800].map(w=>document.fonts.load(w+' 20px Nunito')))).then(()=>{
-const S=[],B=document.body;let x=0,y=0,row=0;
-function cell(name,w,h,html){w=Math.ceil(w);h=Math.ceil(h);if(x+w>1400){x=0;y+=row+4;row=0}
- const d=document.createElement('div');d.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;overflow:hidden`;d.innerHTML=html;B.append(d);S.push([name,x,y,w,h]);x+=w+4;row=Math.max(row,h)}
-const m=document.createElement('span');m.style.cssText='position:absolute;left:0;top:0;white-space:pre;visibility:hidden';B.append(m);
-const mw=(css,t)=>{m.style.cssText='position:absolute;left:0;top:0;white-space:pre;visibility:hidden;font-variant-numeric:tabular-nums;'+css;m.textContent=t;return m.getBoundingClientRect().width};
-for(const k in SETS){const [css,h,px,py,chars]=SETS[k];for(const c of chars){const w=Math.round(mw(css,c)+(SPACE[k]||0));
- cell(k+'|'+c,w+2*px,h+2*py,`<span style="position:absolute;left:${px}px;top:${py}px;width:${w}px;text-align:center;white-space:pre;font-variant-numeric:tabular-nums;${css}">${c}</span>`)}}
-for(const [k,css] of [['so',SETS.so[0]],['aod',SETS.aod[0]]]){const h=SETS[k][1];for(const [n,t] of [['trong','--'],['tronggio','--:--']]){const w=Math.ceil(mw(css,t))+4;cell(k+'|'+n,w,h+2*SETS[k][3],`<span style="position:absolute;left:2px;top:${SETS[k][3]}px;white-space:pre;${css}">${t}</span>`)}}
-for(const [k,css] of [['thu','font:800 19px/1 Nunito;letter-spacing:.5px;color:#ffd58a;'+"''' + SH + r'''"],['thuaod','font:700 19px/1 Nunito;letter-spacing:.5px;color:#c2a267;']])WDS.forEach((t,i)=>{const w=mw(css,t);S.push([k+'w|'+i,0,0,w,0]);cell(k+"|"+(i+1),134,25,`<span style="position:absolute;right:2px;top:3px;white-space:pre;${css}">${t}</span>`)});
-const ic=(name,svg,s,pad,op,shadow)=>cell(name,s+2*pad,s+2*pad,`<div style="position:absolute;left:${pad}px;top:${pad}px;width:${s}px;height:${s}px;opacity:${op}">${svg.replace('style="',`style="width:${s}px;height:${s}px;display:block;${shadow?'filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.6));':''}`)}</div>`);
-for(const t of ['step','heart','cal','temp','uv','rise','set','hum'])ic('icon|'+t,T[t][2],25,4,1,1);
-[100,45,25,12,4].forEach((p,i)=>{batt=p;saver=false;ic('icon|pin'+i,batIcon(),25,4,1,i<4);ic('iconaod|pin'+i,i==4?batIcon().replace(/#ffffff/g,'#ff6259'):batIcon(),19,3,.75,0)});
-for(const t of ['step','heart'])ic('iconaod|'+t,T[t][2],19,3,.75,0);
-ic('icon|matketnoi',ST.off[1],25,3,1,1);ic('icon|baothuc',ST.alarm[1],25,3,1,1);ic('iconaod|matketnoi',ST.off[1],25,3,.7,0);
-cell('nen|pindo',87,68,'<div style="position:absolute;left:4px;top:3px;width:79px;height:60px;border-radius:15px;background:#d92f2a;box-shadow:0 1px 4px rgba(0,0,0,.5)"></div>');
-batt=75;for(const t in T)cell('sua|'+t,90,60,`<div style="position:absolute;inset:0;border-radius:14px;background:#3a4656;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff8ea;font:800 27px/1 Nunito">${ico(t).replace('style="','style="width:25px;height:25px;')}<span>${val(t)}</span></div>`);
-cell('sua|khung',90,60,'<div style="position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)"></div>');
-cell('sua|khungchon',90,60,'<div style="position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 0 3px #ffd58a"></div>');
-cell('sua|nhan',150,34,'<div style="position:absolute;inset:0;border-radius:17px;background:#12161e"></div>');
-const o=document.createElement('pre');o.id='S';o.style.display='none';o.textContent=JSON.stringify(S);B.append(o)})'''
+script = script[:script.index('const $=i=>')].replace(re.search(r'const IMG=\{.*?\};', script, re.S).group(0), '')      # chỉ lấy icon + dữ liệu
 fonts = re.search(r'<style>(.*?)\*\{box-sizing', head, re.S).group(1)
-page = f'<!DOCTYPE html><meta charset="utf-8"><style>{fonts} body{{margin:0;background:transparent}} svg{{overflow:visible}}</style><body><script>{js}</script></body>'
-nen = lambda sky, p: f'<!DOCTYPE html><meta charset="utf-8">{re.search("<style>.*?</style>", head, re.S).group(0)}<body style="margin:0;background:#000"><div class="face {sky}"><img class="bg" src="data:image/png;base64,{b64(p)}"><div class="sh"></div></div></body>'
+WD = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY']
+NAMES = {':': 'haicham', '/': 'gach', '-': 'am', '%': 'phantram', '°': 'do'}
+SH = 'text-shadow:0 1px 2px rgba(0,0,0,.65),0 0 3px rgba(0,0,0,.4);'
 
-# Nét vẽ AOD chỉ đúng với tấm ảnh mà nó được đồ theo. Ảnh nền khác đi thì bỏ nét vẽ, chỉ còn giờ và số liệu.
-def dau_van_tay(p): return hashlib.sha256(Image.open(p).convert('RGB').tobytes()).hexdigest()
-GOC = 'assets/mac-dinh'
-def con_net_ve(i): return dau_van_tay(f'assets/bg_day{i}.png') == dau_van_tay(f'{GOC}/bg_day.png')
+def bo_so(c):
+    """tên bộ số: (css, cao dòng, đệm ngang, đệm dọc, ký tự, giãn chữ)"""
+    k, t = c['k'], c['kt']; f = lambda nang, cao, he: (f'font:{nang} {cao * he:.2f}px/1 Nunito;', max(1, round(cao * he)))
+    ra = {}
+    def them(ten, nang, cao, he, mau, bong, px, py, chu, gian): a, h = f(nang, cao, he); ra[ten] = (a + f'color:{mau};' + bong, h, px, py, chu, gian * he)
+    them('gio', 800, 92, t, '#fff8ea', SH.replace('0 1px 2px', '0 1px 3px'), 0, 3, '0123456789:', 1); them('gioaod', 400, 92, t, '#dedbd2', '', 0, 3, '0123456789:', 1)
+    them('ngay', 800, 19, k, '#fff8ea', SH, 2, 3, '0123456789/', .5); them('ngayaod', 600, 19, k, '#a5a39d', '', 0, 3, '0123456789/', .5)
+    them('so', 800, 27, k, '#fff8ea', SH, 2, 3, '0123456789-%°:', .4); them('sovang', 800, 27, k, '#ffd68a', SH, 2, 3, '0123456789%', .4); them('sodo', 800, 27, k, '#ff8a82', SH, 2, 3, '0123456789%', .4)
+    them('aod', 600, 21, k, '#b3b0a8', '', 0, 2, '0123456789-%', 0); them('aodvang', 600, 21, k, '#ffd68a', '', 0, 2, '0123456789%', 0); them('aoddo', 600, 21, k, '#ff7a72', '', 0, 2, '0123456789%', 0)
+    return ra
+BO = {ma: bo_so(c) for ma, c in CO.items()}
+TT = {ma: dict(k=c['k'], sets=BO[ma], thu=WD if c['thu'] == 'day' else [w[:3] for w in WD]) for ma, c in CO.items()}
+js = script + 'const TT=' + json.dumps(TT) + ',SH=' + json.dumps(SH) + r''';
+Promise.all([400,600,700,800].map(w=>document.fonts.load(w+' 20px Nunito'))).then(()=>{
+const S=[],B=document.body;let x=0,y=0,row=0,ma='';
+function cell(name,w,h,html){w=Math.ceil(w);h=Math.ceil(h);if(x+w>1900){x=0;y+=row+4;row=0}
+ const d=document.createElement('div');d.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;overflow:hidden`;d.innerHTML=html;B.append(d);S.push([ma,name,x,y,w,h]);x+=w+4;row=Math.max(row,h)}
+const m=document.createElement('span');B.append(m);
+const mw=(css,t)=>{m.style.cssText='position:absolute;left:0;top:0;white-space:pre;visibility:hidden;font-variant-numeric:tabular-nums;'+css;m.textContent=t;return m.getBoundingClientRect().width};
+for(ma in TT){const {k,sets,thu}=TT[ma],R=v=>Math.round(v*k);x=0;y+=row+4;row=0;
+for(const n in sets){const [css,h,px,py,chars,g]=sets[n];for(const c of chars){const w=Math.round(mw(css,c)+g);
+ cell(n+'|'+c,w+2*px,h+2*py,`<span style="position:absolute;left:${px}px;top:${py}px;width:${w}px;text-align:center;white-space:pre;font-variant-numeric:tabular-nums;${css}">${c}</span>`)}}
+for(const n of ['so','aod'])for(const [q,t] of [['trong','--'],['tronggio','--:--']]){const [css,h,,py]=sets[n];cell(n+'|'+q,mw(css,t)+4,h+2*py,`<span style="position:absolute;left:2px;top:${py}px;white-space:pre;${css}">${t}</span>`)}
+const h=sets.ngay[1];for(const [n,css] of [['thu',`font:800 ${19*k}px/1 Nunito;letter-spacing:${.5*k}px;color:#ffd58a;`+SH],['thuaod',`font:700 ${19*k}px/1 Nunito;letter-spacing:${.5*k}px;color:#c2a267;`]]){const W=thu.map(t=>mw(css,t)),mx=Math.ceil(Math.max(...W))+5;S.push([ma,n+'w',0,0,W,0]);thu.forEach((t,i)=>cell(n+'|'+(i+1),mx,h+6,`<span style="position:absolute;right:2px;top:3px;white-space:pre;${css}">${t}</span>`))}
+const ic=(name,svg,s,pad,op,sd)=>cell(name,s+2*pad,s+2*pad,`<div style="position:absolute;left:${pad}px;top:${pad}px;width:${s}px;height:${s}px;opacity:${op}">${svg.replace('style="',`style="width:${s}px;height:${s}px;display:block;${sd?'filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.6));':''}`)}</div>`);
+const i25=R(25),i19=R(19);
+for(const t of ['step','heart','cal','temp','uv','rise','set','hum'])ic('icon|'+t,T[t][2],i25,4,1,1);
+for(let p=1;p<=20;p++){batt=p*5;saver=false;ic('icon|pin'+p,batIcon(),i25,4,1,p>1);ic('iconaod|pin'+p,batIcon().replace(/#ffffff/g,'#ff6259'),i19,3,.75,0)}
+for(const t of ['step','heart'])ic('iconaod|'+t,T[t][2],i19,3,.75,0);
+ic('icon|matketnoi',ST.off[1],i25,3,1,1);ic('icon|baothuc',ST.alarm[1],i25,3,1,1);ic('iconaod|matketnoi',ST.off[1],i25,3,.7,0);
+const w=2*R(45),hh=2*R(30),bo=R(14);
+cell('nen|pindo',w-3,hh+8,`<div style="position:absolute;left:4px;top:3px;width:${w-11}px;height:${hh}px;border-radius:${bo+1}px;background:#d92f2a;box-shadow:0 1px 4px rgba(0,0,0,.5)"></div>`);
+batt=75;for(const t of [...Object.keys(T),'off'])cell('sua|'+(t=='off'?'tat':t),w,hh,`<div style="position:absolute;inset:0;border-radius:${bo}px;background:${t=='off'?'#1d222c':'#3a4656'};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${2*k}px;color:${t=='off'?'#c9ced8':'#fff8ea'};font:800 ${(t=='off'?21:27)*k}px/${27*k}px Nunito">${ico(t).replace('style="',`style="width:${i25}px;height:${i25}px;`)}<span>${t=='off'?'Off':val(t)}</span></div>`);
+for(const [n,c,d] of [['khung','rgba(255,255,255,.55)',2],['khungchon','#ffd58a',3]])cell('sua|'+n,w,hh,`<div style="position:absolute;inset:0;border-radius:${bo}px;box-shadow:inset 0 0 0 ${d}px ${c}"></div>`);
+// Đồng hồ viết tên ô bằng CHỮ ĐEN lên nhãn này, nên nền nhãn phải sáng.
+const nw=Math.max(124,R(150));cell('sua|nhan',nw,36,'<div style="position:absolute;inset:0;border-radius:18px;background:#ffe2a6"></div>');
+}
+m.remove();const o=document.createElement('pre');o.id='S';o.style.display='none';o.textContent=JSON.stringify(S);B.append(o)})'''
+tmp = tempfile.mkdtemp(); f = f'{tmp}/so.html'
+open(f, 'w', encoding='utf8').write(f'<!DOCTYPE html><meta charset="utf-8"><style>{fonts} body{{margin:0;background:transparent}} svg{{overflow:visible}}</style><body><script>{js}</script></body>')
+url = 'file:///' + f.replace('\\', '/').replace(' ', '%20')
+base = [EDGE, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', '--window-size=1920,5200', '--virtual-time-budget=5000', '--default-background-color=00000000']
+a = subprocess.Popen(base + [f'--user-data-dir={tmp}/1', f'--screenshot={tmp}/so.png', url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+b = subprocess.run(base + [f'--user-data-dir={tmp}/2', '--dump-dom', url], capture_output=True, timeout=80); a.wait(80)
+S = json.loads(H5.unescape(re.search(r'<pre id="S"[^>]*>(.*?)</pre>', b.stdout.decode('utf8'), re.S).group(1)))
+sheet = Image.open(f'{tmp}/so.png').convert('RGBA'); assert max(s[3] + s[5] for s in S) <= sheet.height, 'trang ảnh bị tràn'
 
-tmp = tempfile.mkdtemp()
-def edge(name, content, size, *extra):
-    f = f'{tmp}/{name}.html'; open(f, 'w', encoding='utf8').write(content)
-    base = [EDGE, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', f'--window-size={size}', '--virtual-time-budget=4000']
-    url = 'file:///' + f.replace('\\', '/').replace(' ', '%20')
-    jobs = [subprocess.Popen(base + [f'--user-data-dir={tmp}/p_{name}', f'--screenshot={tmp}/{name}.png', *extra, url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)]
-    if name == 'so': jobs.append(subprocess.Popen(base + [f'--user-data-dir={tmp}/d_{name}', '--dump-dom', url], stdout=open(f'{tmp}/dom.txt', 'wb'), stderr=subprocess.DEVNULL))
-    return jobs
-bgs = sorted(re.findall(r'bg_day(\d*)\.png', ' '.join(os.listdir('assets'))), key=lambda s: int(s or 1))   # '', '2', '3'...
-jobs = edge('so', page, '1420,1500', '--default-background-color=00000000')
-for i in bgs:
-    jobs += edge(f'ngay{i or 1}', nen('day', f'assets/bg_day{i}.png'), '480,480') + edge(f'dem{i or 1}', nen('night', f'assets/bg_night{i}.png'), '480,480')
-for j in jobs: j.wait(60)
-
-S = json.loads(re.search(r'<pre id="S"[^>]*>(.*?)</pre>', open(f'{tmp}/dom.txt', encoding='utf8').read(), re.S).group(1).replace('&amp;', '&'))
-if os.path.isdir(OUT): shutil.rmtree(OUT)          # thư mục này do chính script tạo ra
-sheet = Image.open(f'{tmp}/so.png').convert('RGBA'); size, week = {}, {}
-for name, x, y, w, h in S:
-    k, c = name.split('|')
-    if k.endswith('w') and h == 0: week.setdefault(k[:-1], []).append(round(w)); continue
-    f = f'{OUT}/{k}/{NAMES.get(c, c)}.png'; os.makedirs(os.path.dirname(f), exist_ok=True)
-    im = sheet.crop((x, y, x + w, y + h)); assert im.getbbox(), f'ảnh rỗng: {name}'
-    im.save(f, optimize=True); size.setdefault(k, {})[NAMES.get(c, c)] = [w, h]
-# mọi chữ số trong một bộ phải bằng nhau
-for k in SETS: assert len({tuple(size[k][d]) for d in '0123456789'}) == 1, k
-
-os.makedirs(f'{OUT}/nen', exist_ok=True)
-pos = json.loads(re.sub(r'(\w+):', r'"\1":', re.search(r'const DEF=\{pos:(\{.*?\]\})', script, re.S).group(1)))
-hole = Image.new('L', (480 * 4, 480 * 4), 255); d = ImageDraw.Draw(hole)
-for k in ('s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8'):
-    x, y = pos[k]; d.rounded_rectangle([(x - 45) * 4, (y - 30) * 4, (x + 45) * 4 - 1, (y + 30) * 4 - 1], 14 * 4, fill=0)
-hole = hole.resize((480, 480), Image.LANCZOS)
-for i in bgs:
-    n = i or 1
-    for sky in ('ngay', 'dem'): Image.open(f'{tmp}/{sky}{n}.png').convert('RGB').save(f'{OUT}/nen/{sky}{n}.png', optimize=True)
-    # ưu tiên ảnh AOD riêng, rồi tới nét vẽ hai đứa nếu nền là ảnh mặc định, còn lại để nền đen
-    rieng = f'assets/bg_aodrieng{i}.png'
-    if os.path.exists(rieng): shutil.copy(rieng, f'{OUT}/nen/aod{n}.png')
-    elif con_net_ve(i): shutil.copy(f'{GOC}/bg_aod.png', f'{OUT}/nen/aod{n}.png')
-net_ve = [os.path.exists(f'{OUT}/nen/aod{i or 1}.png') for i in bgs]
-day = Image.open(f'{OUT}/nen/ngay1.png').convert('RGB')
-mask = Image.blend(day, Image.new('RGB', day.size), .66).convert('RGBA'); mask.putalpha(hole); mask.save(f'{OUT}/sua/matna100.png', optimize=True)
-fg = Image.new('RGBA', day.size, (0, 0, 0, 0)); fg.putalpha(hole.point(lambda v: round(v * .7))); fg.save(f'{OUT}/sua/matna70.png', optimize=True)
-Image.new('RGBA', day.size, (0, 0, 0, 0)).save(f'{OUT}/sua/trongsuot.png'); Image.new('RGBA', (90, 60), (0, 0, 0, 0)).save(f'{OUT}/sua/cham.png')
-# ảnh đại diện 324x324, bo tròn
-im = Image.new('RGBA', day.size, (0, 0, 0, 0))      # lớp số liệu mẫu trong suốt, trang tạo QR cũng dùng
-def dan(f, x, y):
-    g = Image.open(f'{OUT}/{f}.png').convert('RGBA'); im.alpha_composite(g, (round(x), round(y)))
-def chu(bo, ten, x, y, cach=0):
-    for t in ten: dan(f'{bo}/{NAMES.get(t, t)}', x, y); x += size[bo][NAMES.get(t, t)][0] + cach
-def giua(bo, ten, cx, y, cach=0): chu(bo, ten, cx - (sum(size[bo][NAMES.get(t, t)][0] for t in ten) + cach * (len(ten) - 1)) / 2, y, cach)
-giua('gio', '10:09', 240, pos['time'][1] - 49)
-w = week['thu'][0] + 9 + 10 * 12 - 12; x = 240 - w / 2
-dan('thu/1', x + week['thu'][0] - 132, pos['date'][1] - 12); chu('ngay', '28/12/2026', x + week['thu'][0] + 7, pos['date'][1] - 12, -4)
-for k, ic, t in [('s1','temp','31°'),('s2','uv','4'),('s3','step','8670'),('s4','heart','86'),('s5','cal','280'),('s6','rise','06:08'),('s7','pin0','75%'),('s8','set','17:36')]:
-    dan(f'icon/{ic}', pos[k][0] - 16.5, pos[k][1] - 31); giua('so', t, pos[k][0], pos[k][1] - 3, -4)
-os.makedirs('../trang-tao-qr', exist_ok=True); im.save('../trang-tao-qr/lop-phu.png', optimize=True)
-lop = im; im = Image.new('RGBA', day.size, (0, 0, 0, 0)); giua('gioaod', '10:09', 240, pos['time'][1] - 49)
-x = 240 - (week['thuaod'][0] + 9 + 8 * 12 + 2 * size['ngayaod']['gach'][0]) / 2
-dan('thuaod/1', x + week['thuaod'][0] - 132, pos['date'][1] - 12); chu('ngayaod', '28/12/2026', x + week['thuaod'][0] + 9, pos['date'][1] - 12)
-for ic, t, a, b in [('step', '8670', 109, 135), ('heart', '86', 208, 234), ('pin0', '75%', 284, 312)]: dan(f'iconaod/{ic}', a, pos['aodrow'][1] - 12); chu('aod', t, b, pos['aodrow'][1] - 12)
-im.save('../trang-tao-qr/lop-phu-aod.png', optimize=True)
-im = Image.alpha_composite(day.convert('RGBA'), lop).resize((324, 324), Image.LANCZOS)
-c = Image.new('L', (1296, 1296), 0); ImageDraw.Draw(c).ellipse([0, 0, 1295, 1295], fill=255); im.putalpha(c.resize((324, 324), Image.LANCZOS)); im.save(f'{OUT}/preview.png', optimize=True)
-open('../watchface/kich-thuoc.js', 'w', encoding='utf8').write('// Tự sinh bởi thiet-ke/tools/xuat_anh_dong_ho.py - đừng sửa tay\n'
-    + f'export const POS = {json.dumps(pos)}\nexport const SIZE = {json.dumps(size)}\nexport const WEEK_W = {json.dumps(week)}\nexport const BG_COUNT = {len(bgs)}\nexport const AOD_ART = {json.dumps(net_ve)}\n')
-shutil.rmtree(tmp, ignore_errors=True)
-tot = sum(os.path.getsize(f) for f in glob.glob(f'{OUT}/**/*.png', recursive=True))
-print(f'{len(glob.glob(f"{OUT}/**/*.png", recursive=True))} ảnh, {tot//1024} KB, {len(bgs)} nền, có hình AOD: {net_ve}'); print({k: size[k]['0'] for k in SETS}, week)
+def bo_goc(W, H, r, he=4):
+    m = Image.new('L', (W * he, H * he), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, W * he - 1, H * he - 1], r * he, fill=255); return m.resize((W, H), Image.LANCZOS)
+kich_co = []; tong = 0
+for ma, c in CO.items():
+    W, H, k, pos = c['W'], c['H'], c['k'], c['pos']; OUT = f'../assets/{ma}/images'
+    if os.path.isdir(OUT): shutil.rmtree(OUT)          # thư mục này do chính script tạo ra
+    size, week = {}, {}
+    for m, name, x, y, w, h in S:
+        if m != ma: continue
+        if name.endswith('w') and '|' not in name: week[name[:-1]] = [round(v) for v in w]; continue
+        bo, t = name.split('|'); t = NAMES.get(t, t); p = f'{OUT}/{bo}/{t}.png'; os.makedirs(os.path.dirname(p), exist_ok=True)
+        im = sheet.crop((x, y, x + w, y + h)); assert im.getbbox(), f'ảnh rỗng: {ma} {name}'
+        im.save(p, optimize=True); size.setdefault(bo, {})[t] = [w, h]
+    for bo in BO[ma]: assert len({tuple(size[bo][d]) for d in '0123456789'}) == 1, (ma, bo)
+    MD = f'../trang-tao-qr/mac-dinh/{ma}'; doc = lambda t: np.asarray(Image.open(f'{MD}/{t}.png').convert('RGB')).astype(float); os.makedirs(f'{OUT}/nen', exist_ok=True)
+    anh = lambda v: Image.fromarray((np.clip(v, 0, 255) + .5).astype(np.uint8))
+    ngay = anh(phu_toi(doc('sang'), False)); ngay.save(f'{OUT}/nen/ngay1.png', optimize=True); anh(phu_toi(doc('toi'), True)).save(f'{OUT}/nen/dem1.png', optimize=True); shutil.copy(f'{MD}/aod.png', f'{OUT}/nen/aod1.png')
+    sw, sh = size['sua']['khung']
+    lo = Image.new('L', (W * 4, H * 4), 255); d = ImageDraw.Draw(lo)
+    for s, _ in c['o']: x, y = pos[s]; d.rounded_rectangle([(x - sw // 2) * 4, (y - sh // 2) * 4, (x + sw // 2) * 4 - 1, (y + sh // 2) * 4 - 1], round(14 * k) * 4, fill=0)
+    lo = lo.resize((W, H), Image.LANCZOS)
+    Image.new('RGBA', (sw, sh), (0, 0, 0, 0)).save(f'{OUT}/sua/cham.png')
+    mt = Image.blend(ngay, Image.new('RGB', (W, H)), .66).convert('RGBA'); mt.putalpha(lo); mt.save(f'{OUT}/sua/matna100.png', optimize=True)
+    # lớp số liệu mẫu trong suốt cho trang tạo QR, và ảnh đại diện
+    def tao_lop(bo_gio, bo_ngay, bo_thu, ve_o):
+        im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        def dan(p, x, y): g = Image.open(f'{OUT}/{p}.png').convert('RGBA'); im.alpha_composite(g, (max(0, round(x)), max(0, round(y))))
+        def chu(bo, ten, x, y, cach=0):
+            for t in ten: dan(f'{bo}/{NAMES.get(t, t)}', x, y); x += size[bo][NAMES.get(t, t)][0] + cach
+        def giua(bo, ten, cx, y, cach=0): chu(bo, ten, cx - (sum(size[bo][NAMES.get(t, t)][0] for t in ten) + cach * (len(ten) - 1)) / 2, y, cach)
+        giua(bo_gio, '10:09', pos['time'][0], pos['time'][1] - size[bo_gio]['0'][1] / 2)
+        pad = 2 if bo_ngay == 'ngay' else 0; dw = size[bo_ngay]['0'][0] - 2 * pad; gw = size[bo_ngay]['gach'][0] - 2 * pad; tw = week[bo_thu][0]; g = round(9 * k)
+        x = pos['date'][0] - (tw + g + 8 * dw + 2 * gw) / 2; y = pos['date'][1] - size[bo_ngay]['0'][1] // 2
+        dan(f'{bo_thu}/1', x + tw - (size[bo_thu]['1'][0] - 2), y); chu(bo_ngay, '28/12/2026', x + tw + g - pad, y, -2 * pad); ve_o(dan, chu, giua); return im
+    MAU = dict(step='8670', heart='86', cal='280', temp='31°', uv='4', rise='06:08', set='17:36', bat='75%')
+    def o_thuong(dan, chu, giua):
+        for s, t in c['o']:
+            x, y = pos[s]; i = 'pin15' if t == 'bat' else t; iw, ih = size['icon'][i]; dan(f'icon/{i}', x - iw / 2, y - 14.5 * k - ih / 2); giua('so', MAU[t], x, y - 3, -4)
+    def o_aod(dan, chu, giua):
+        cx, y = pos['aodrow']
+        for i, t, a, b in [('step', '8670', -131, -105), ('heart', '86', -32, -6), ('pin15', '75%', 44, 72)]: dan(f'iconaod/{i}', cx + a * k, y - size['iconaod'][i][1] // 2); chu('aod', t, cx + b * k, y - size['aod']['0'][1] // 2)
+    LP = '../trang-tao-qr/lop-phu'; os.makedirs(LP, exist_ok=True)
+    lop = tao_lop('gio', 'ngay', 'thu', o_thuong); lop.save(f'{LP}/{ma}.png', optimize=True); tao_lop('gioaod', 'ngayaod', 'thuaod', o_aod).save(f'{LP}/{ma}-aod.png', optimize=True)
+    pv = Image.alpha_composite(ngay.convert('RGBA'), lop); pv.putalpha(bo_goc(W, H, c['bo'])); pv.resize(ANH_NHO[ma], Image.LANCZOS).save(f'{OUT}/preview.png', optimize=True)
+    os.makedirs(f'../watchface/{ma}', exist_ok=True); o = lambda t, v: f'export const {t} = {json.dumps(v)}\n'
+    open(f'../watchface/{ma}/kich-thuoc.js', 'w', encoding='utf8', newline='\n').write('// Tự sinh bởi thiet-ke/tools/xuat_anh_dong_ho.py - đừng sửa tay\n' + o('W', W) + o('H', H) + o('K', round(k, 5)) + o('POS', pos) + o('SLOTS', c['o']) + o('SIZE', size) + o('WEEK_W', week))
+    open(f'../watchface/{ma}/index.js', 'w', encoding='utf8', newline='\n').write("import * as co from './kich-thuoc'\nimport { taoMat } from '../chung'\n\nWatchFace(taoMat(co))\n")
+    kich_co.append(dict(ma=ma, W=W, H=H, bo=c['bo'], nho=ANH_NHO[ma], tren=pos['time'][1] + round(37 * c['kt']), duoi=pos['aodrow'][1] - round(27 * k)))
+    dl = [os.path.getsize(p) for p in glob.glob(f'{OUT}/**/*.png', recursive=True)]; tong += sum(dl); print(f'{ma}: {len(dl)} ảnh, {sum(dl)//1024} KB')
+json.dump(kich_co, open('../trang-tao-qr/kich-co.json', 'w', encoding='utf8'), indent=1); shutil.rmtree(tmp, ignore_errors=True); print(f'tổng {tong/1e6:.1f} MB')

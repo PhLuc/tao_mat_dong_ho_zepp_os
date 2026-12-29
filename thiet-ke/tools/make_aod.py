@@ -1,6 +1,6 @@
 """Vẽ nét AOD dạng vector: dò tâm nét mực -> bám đường -> làm mượt -> vẽ lại nét đều, sắc cạnh.
-Nét mặt đồ tay nằm ở face_paths.py. Dùng: python tools/make_aod.py src/anh-goc.webp assets  (cần assets/mask_full.png)"""
-import sys, numpy as np, cv2
+Nét mặt đồ tay nằm ở face_paths.py. Chạy trong thiet-ke, sau make_backgrounds.py: python tools/make_aod.py src/anh-goc.webp"""
+import os, sys, numpy as np, cv2
 from PIL import Image
 from scipy.ndimage import gaussian_filter1d, convolve
 from skimage.feature import hessian_matrix, hessian_matrix_eigvals
@@ -8,17 +8,18 @@ from skimage.filters import apply_hysteresis_threshold
 from skimage.morphology import skeletonize
 from skimage.measure import find_contours, label, regionprops
 from face_paths import P, EYES, SKIP
-src, out = sys.argv[1], sys.argv[2]
-X, Y, C = 0, 50, 1086
+from bo_cuc import CO
+src = sys.argv[1]
+X, Y = 0, 0
 U = 2                                               # làm việc ở 2x ảnh gốc
-im = np.array(Image.open(src).convert('RGB'))[Y:Y+C, X:X+C]
-m = (np.array(Image.open(f'{out}/mask_full.png').convert('L')) > 127).astype(np.uint8)
+im = np.array(Image.open(src).convert('RGB')); CH, CW = im.shape[:2]
+m = (np.array(Image.open('lam-viec/mask_full.png').convert('L')) > 127).astype(np.uint8)
 big = cv2.resize(im, None, fx=U, fy=U, interpolation=cv2.INTER_CUBIC); mb = cv2.resize(m, None, fx=U, fy=U, interpolation=cv2.INTER_NEAREST)
-N = C * U; k = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
+NH, NW = CH * U, CW * U; k = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
 g = cv2.bilateralFilter(cv2.cvtColor(big, cv2.COLOR_RGB2GRAY), 9, 28, 5).astype(np.float32) / 255
-yy, xx = np.mgrid[0:N, 0:N].astype(np.float32)
+yy, xx = np.mgrid[0:NH, 0:NW].astype(np.float32)
 
-skip = np.zeros((N, N), np.uint8)
+skip = np.zeros((NH, NW), np.uint8)
 for q in SKIP: cv2.fillPoly(skip, [((np.array(q, float) - (X, Y)) * U).astype(np.int32)], 1)
 def ridge(s):
     e = hessian_matrix_eigvals(hessian_matrix(g, sigma=s, order='rc', use_gaussian_derivatives=False))
@@ -76,24 +77,18 @@ for c, (rx, ry), ang, hl in EYES:
     t = np.linspace(0, 2 * np.pi, 90); r = np.radians(ang); e = np.c_[rx * np.cos(t), ry * np.sin(t)] @ np.array([[np.cos(r), np.sin(r)], [-np.sin(r), np.cos(r)]])
     keep.append((((e + c - (X, Y)) * U)[:, ::-1], .9)); d = np.c_[2.6 * np.cos(t), 3.2 * np.sin(t)]; fills.append((((d + hl - (X, Y)) * U)[:, ::-1], 1))
 
-def render(S, width):
-    A = 6; T = S * A; cv = np.zeros((T, T), np.uint8); f = T / N
-    for p, w in fills: cv2.fillPoly(cv, [np.round((p[:, ::-1] + .5) * f * 16).astype(np.int32)], int(255 * w), cv2.LINE_AA, 4)
+def render(c):
+    x0, y0, w0, h0 = c['cat']; W, H, k = c['W'], c['H'], c['k']; A = 6; T = (W * A, H * A); cv = np.zeros((T[1], T[0]), np.uint8); f = T[0] / w0
+    diem = lambda p: np.round((((p[:, ::-1] + .5) / U) - (x0, y0)) * f * 16).astype(np.int32)
+    for p, w in fills: cv2.fillPoly(cv, [diem(p)], int(255 * w), cv2.LINE_AA, 4)
     for p, w in sorted(keep, key=lambda t: t[1]):
-        q = np.round((p[:, ::-1] + .5) * f * 16).astype(np.int32)
-        cv2.polylines(cv, [q.reshape(-1, 1, 2)], False, int(255 * min(1, .55 + .45 * w)), max(1, round(width * w * A * S / 480)), cv2.LINE_AA, 4)
-    lo = cv2.resize(cv, (S, S), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+        cv2.polylines(cv, [diem(p).reshape(-1, 1, 2)], False, int(255 * min(1, .55 + .45 * w)), max(1, round(max(1.25 * k, 1) * w * A)), cv2.LINE_AA, 4)
+    lo = cv2.resize(cv, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
     fi, mf = im.astype(np.float32) / 255, m.astype(np.float32)
     col = cv2.GaussianBlur(fi * mf[..., None], (0, 0), 9) / np.maximum(cv2.GaussianBlur(mf, (0, 0), 9), .05)[..., None]
-    col = cv2.resize(col, (S, S), interpolation=cv2.INTER_AREA); col = col / np.maximum(col.max(2, keepdims=True), .05) * .8 + .2
-    fade = np.clip((366 - np.arange(S) * 480 / S) / 70, 0, 1)[:, None]
-    aod = np.clip(col * (lo * fade * .86)[..., None], 0, 1); aod[aod.max(2) < .05] = 0
+    x, y, w, h = map(round, (x0, y0, w0, h0)); col = cv2.resize(col[y:y+h, x:x+w], (W, H), interpolation=cv2.INTER_AREA); col = col / np.maximum(col.max(2, keepdims=True), .05) * .8 + .2
+    day = c['pos']['aodrow'][1] - 46 * k                      # mờ dần trước khi tới hàng số liệu
+    aod = np.clip(col * (lo * np.clip((day - np.arange(H)) / (70 * k), 0, 1)[:, None] * .86)[..., None], 0, 1); aod[aod.max(2) < .05] = 0
     return (aod * 255).astype(np.uint8)
-a = render(480, 1.25); Image.fromarray(a).save(f'{out}/bg_aod.png', optimize=True)
-Image.fromarray(render(960, 1.25)).save(f'{out}/bg_aod@2x.png', optimize=True)
-y, x = np.mgrid[0:480, 0:480]; c = np.hypot(x-239.5, y-239.5) <= 240
-print('duong net:', len(keep), '| net sang %.1f%%' % (100 * (a.max(2)[c] > 18).mean()))
-if len(sys.argv) > 3:   # ảnh đối chiếu: nét đỏ chồng lên ảnh gốc
-    o = big.copy()
-    for p, w in keep + fills: cv2.polylines(o, [np.round(p[:, ::-1]).astype(np.int32).reshape(-1, 1, 2)], False, (255, 0, 60), 2, cv2.LINE_AA)
-    Image.fromarray(o[int(290*U):int(860*U), int(230*U):int(1086*U)]).save(sys.argv[3])
+for k, c in CO.items():
+    a = render(c); Image.fromarray(a).save(f'../trang-tao-qr/mac-dinh/{k}/aod.png', optimize=True); print(k, 'net sang %.1f%%' % (100 * (a.max(2) > 18).mean() * (1.273 if c['hinh'] == 'tron' else 1)))

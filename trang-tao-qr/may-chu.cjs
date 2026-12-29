@@ -36,14 +36,13 @@ async function trangThai() {
 }
 
 // Trang gửi điểm ảnh RGB thô; ghi thành PNG không có kênh trong suốt để công cụ Zepp giữ màu 16 bit.
-const N = 480
-function pngRgb(b64) {
+function pngRgb(b64, W, H) {
   const d = Buffer.from(String(b64), 'base64')
-  if (d.length !== N * N * 3) throw new Loi('Ảnh gửi lên không đúng kích thước.')
-  const hang = Buffer.alloc(N * (N * 3 + 1))
-  for (let y = 0; y < N; y++) d.copy(hang, y * (N * 3 + 1) + 1, y * N * 3, (y + 1) * N * 3)
+  if (d.length !== W * H * 3) throw new Loi('Ảnh gửi lên không đúng kích thước.')
+  const hang = Buffer.alloc(H * (W * 3 + 1))
+  for (let y = 0; y < H; y++) d.copy(hang, y * (W * 3 + 1) + 1, y * W * 3, (y + 1) * W * 3)
   const khuc = (ten, dl) => { const t = Buffer.concat([Buffer.from(ten), dl]), a = Buffer.alloc(4), c = Buffer.alloc(4); a.writeUInt32BE(dl.length); c.writeUInt32BE(zlib.crc32(t)); return Buffer.concat([a, t, c]) }
-  const dau = Buffer.alloc(13); dau.writeUInt32BE(N, 0); dau.writeUInt32BE(N, 4); dau[8] = 8; dau[9] = 2
+  const dau = Buffer.alloc(13); dau.writeUInt32BE(W, 0); dau.writeUInt32BE(H, 4); dau[8] = 8; dau[9] = 2
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), khuc('IHDR', dau), khuc('IDAT', zlib.deflateSync(hang)), khuc('IEND', Buffer.alloc(0))])
 }
 function pngAlpha(u) {
@@ -63,22 +62,30 @@ async function tao(d) {
   try {
     viec.buoc = 'Đang chuẩn bị ảnh…'
     // làm trên bản sao, bản gốc không bị đụng tới
-    for (const t of ['watchface', 'assets/balance-2']) chep(path.join(GOC, t), path.join(tmp, t))
-    fs.copyFileSync(path.join(GOC, 'app.js'), path.join(tmp, 'app.js'))
-    const anh = path.join(tmp, 'assets/balance-2/images'), ghi = (f, b) => fs.writeFileSync(path.join(anh, f), b)
-    const app = JSON.parse(fs.readFileSync(path.join(GOC, 'app.json'), 'utf8')), rieng = !!(d.sang || d.toi || d.aod)
-    app.app.version.code = Math.floor(Date.now() / 60000) // luôn lớn hơn bản cài trước
-    if (rieng) {
-      if (d.sang) { ghi('nen/ngay1.png', pngRgb(d.sang)); ghi('sua/matna100.png', pngAlpha(d.matna)); ghi('preview.png', pngAlpha(d.daidien)) }
-      if (d.toi) ghi('nen/dem1.png', pngRgb(d.toi))
-      const hinhAod = d.aod ? pngRgb(d.aod) : null, f = path.join(anh, 'nen/aod1.png')
-      if (hinhAod) fs.writeFileSync(f, hinhAod)
-      else if (d.sang) fs.rmSync(f, { force: true }) // ảnh mới mà không có hình AOD: chỉ còn giờ và số liệu
-      const k = path.join(tmp, 'watchface/kich-thuoc.js')
-      fs.writeFileSync(k, fs.readFileSync(k, 'utf8').replace(/BG_COUNT = .*/, 'BG_COUNT = 1').replace(/AOD_ART = .*/, 'AOD_ART = [' + fs.existsSync(f) + ']'))
-      // mã riêng để cài song song, không ghi đè mặt mặc định
-      app.app.appId += 1; app.app.appName = 'My Photo'; app.i18n['en-US'].appName = 'My Photo'
+    const co = KICH_CO.find((k) => k.ma === (d.ma || 'tron-480'))
+    if (!co) throw new Loi('Không có cỡ màn hình này.')
+    const ma = co.ma, dem = d.dem !== false, coAod = d.coAod !== false
+    for (const t of ['watchface/' + ma, 'assets/' + ma]) chep(path.join(GOC, t), path.join(tmp, t))
+    for (const f of ['app.js', 'watchface/chung.js', 'watchface/logic.js']) fs.copyFileSync(path.join(GOC, f), path.join(tmp, f))
+    fs.writeFileSync(path.join(tmp, 'watchface/tuy-chon.js'), `export const BAN_DEM = ${dem}\nexport const AOD = ${coAod}\n`)
+    const anh = path.join(tmp, 'assets', ma, 'images'), ghi = (f, b) => fs.writeFileSync(path.join(anh, f), b), xoa = (f) => fs.rmSync(path.join(anh, f), { force: true })
+    const rgb = (b) => pngRgb(b, co.W, co.H), rieng = !!(d.sang || d.toi || d.aod)
+    if (d.sang) { ghi('nen/ngay1.png', rgb(d.sang)); ghi('sua/matna100.png', pngAlpha(d.matna)); ghi('preview.png', pngAlpha(d.daidien)) }
+    if (!dem) xoa('nen/dem1.png')
+    else if (d.toi) ghi('nen/dem1.png', rgb(d.toi))
+    if (coAod && d.aod) ghi('nen/aod1.png', rgb(d.aod))
+    else if (!coAod || d.sang) {
+      // tắt AOD, hoặc ảnh mới mà không có hình AOD: không còn nét vẽ mặc định
+      xoa('nen/aod1.png')
+      fs.appendFileSync(path.join(tmp, 'watchface', ma, 'kich-thuoc.js'), 'export const AOD_ART = false\n')
     }
+    const app = JSON.parse(fs.readFileSync(path.join(GOC, 'app.json'), 'utf8'))
+    app.targets = { [ma]: app.targets[ma] }
+    app.targets[ma].module.watchface.lockscreen = coAod ? 1 : 0
+    app.app.version.code = Math.floor(Date.now() / 60000) // luôn lớn hơn bản cài trước
+    const ten = String(d.ten || '').replace(/[\u0000-\u001f\\/:*?"<>|]/g, '').trim().slice(0, 24) || (rieng ? 'My Photo Face' : app.app.appName)
+    app.app.appName = app.i18n['en-US'].appName = ten
+    if (rieng) app.app.appId += 1 // mã riêng để cài song song, không ghi đè mặt mặc định
     fs.writeFileSync(path.join(tmp, 'app.json'), JSON.stringify(app))
     viec.buoc = 'Đang đóng gói và gửi lên Zepp…'
     const ra = await chay([path.join(__dirname, 'tao-qr.cjs'), GOC, ...THU], tmp, 300, '@@HET@@', (s) => {
@@ -98,7 +105,13 @@ async function tao(d) {
   }
 }
 
-const TEP = { '/': 'index.html', '/lop-phu.png': 'lop-phu.png', '/lop-phu-aod.png': 'lop-phu-aod.png', '/sang.png': 'mac-dinh/sang.png', '/toi.png': 'mac-dinh/toi.png', '/aod.png': 'mac-dinh/aod.png', '/matna.png': '../assets/balance-2/images/sua/matna100.png' }
+const KICH_CO = JSON.parse(fs.readFileSync(path.join(__dirname, 'kich-co.json'), 'utf8'))
+const TEP = { '/': 'index.html', '/kich-co.json': 'kich-co.json', '/thiet-bi.json': 'thiet-bi.json' }
+for (const { ma } of KICH_CO) {
+  for (const t of ['sang', 'toi', 'aod']) TEP[`/mac-dinh/${ma}/${t}.png`] = `mac-dinh/${ma}/${t}.png`
+  for (const t of ['', '-aod']) TEP[`/lop-phu/${ma}${t}.png`] = `lop-phu/${ma}${t}.png`
+  TEP[`/matna/${ma}.png`] = `../assets/${ma}/images/sua/matna100.png`
+}
 const may = http.createServer(async (q, r) => {
   const gui = (ma, d, loai = 'application/json; charset=utf-8') => { r.writeHead(ma, { 'Content-Type': loai, 'Cache-Control': 'no-store' }); r.end(Buffer.isBuffer(d) ? d : JSON.stringify(d)) }
   // chỉ nhận lệnh từ chính trang này, web khác không gọi được
@@ -108,7 +121,7 @@ const may = http.createServer(async (q, r) => {
       if (q.url === '/trang-thai') return gui(200, await trangThai())
       if (q.url === '/buoc') return gui(200, viec)
       const f = TEP[q.url]
-      return f ? gui(200, fs.readFileSync(path.join(__dirname, f)), f.endsWith('.html') ? 'text/html; charset=utf-8' : 'image/png') : gui(404, { loi: 'không có' })
+      return f ? gui(200, fs.readFileSync(path.join(__dirname, f)), { html: 'text/html; charset=utf-8', json: 'application/json; charset=utf-8' }[f.split('.').pop()] || 'image/png') : gui(404, { loi: 'không có' })
     }
     if (q.headers['x-trang'] !== 'mat-dong-ho') return gui(403, { loi: 'cấm' })
     const phan = []; let n = 0

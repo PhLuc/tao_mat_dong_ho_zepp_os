@@ -1,11 +1,11 @@
-"""Tạo nền ngày / nền đêm (480x480) từ một ảnh gốc. Nét AOD: xem make_aod.py.
-Dùng: python tools/make_backgrounds.py src/anh-goc.webp assets"""
-import sys, numpy as np, cv2
+"""Tạo nền ngày / nền đêm mặc định cho mọi cỡ màn hình từ ảnh gốc (ảnh gốc không có trong repo).
+Chạy trong thiet-ke: python tools/make_backgrounds.py src/anh-goc.webp   rồi   python tools/make_aod.py src/anh-goc.webp"""
+import os, sys, numpy as np, cv2
 from PIL import Image
-src, out = sys.argv[1], sys.argv[2]
+sys.path.insert(0, os.path.dirname(__file__)); from bo_cuc import CO
+src, TAM, RA = sys.argv[1], 'lam-viec', '../trang-tao-qr/mac-dinh'; os.makedirs(TAM, exist_ok=True)
 im = np.array(Image.open(src).convert('RGB')); H, W = im.shape[:2]
-CROP = (0, 50, 1086)          # x, y, cạnh ô vuông cắt từ ảnh gốc
-S = 480
+Y0, s = 50, 1086          # mốc của bản 480x480 đã duyệt: mọi tỉ lệ trời, trăng, sao tính theo ô vuông này
 
 # --- 1. tách người khỏi bầu trời
 P = np.array([(55,1447),(120,1260),(90,1210),(140,1000),(145,935),(60,935),(15,880),(20,820),(70,740),(150,680),(170,650),
@@ -25,18 +25,20 @@ m = cv2.morphologyEx(cv2.morphologyEx(m, cv2.MORPH_OPEN, k(5)), cv2.MORPH_CLOSE,
 n, lab, st, _ = cv2.connectedComponentsWithStats(m)
 m = (lab == 1 + st[1:, 4].argmax()).astype(np.uint8)
 
-x, y, s = CROP
-im = im[y:y+s, x:x+s].astype(np.float32) / 255; m = m[y:y+s, x:x+s]
+nhan = np.zeros((H, W), np.uint8); nhan[1234:1284, 558:612] = 1      # xoá nhãn hiệu trên áo
+im = cv2.inpaint(im, nhan, 5, cv2.INPAINT_TELEA)
+im = im.astype(np.float32) / 255
 a = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.2)[..., None]
-def save(name, arr):
-    hd = cv2.resize(np.clip(arr, 0, 1).astype(np.float32), (960, 960), interpolation=cv2.INTER_AREA)   # bản nét cho trang xem thử
-    Image.fromarray((hd * 255 + .5).astype(np.uint8)).save(f'{out}/{name}@2x.jpg', quality=90)
-    arr = cv2.resize(np.clip(arr, 0, 1).astype(np.float32), (S, S), interpolation=cv2.INTER_AREA)
-    Image.fromarray((arr * 255 + .5).astype(np.uint8)).save(f'{out}/{name}.png', optimize=True)
-Image.fromarray(m * 255).save(f'{out}/mask_full.png', optimize=True); save('bg_day', im)
+Image.fromarray(m * 255).save(f'{TAM}/mask_full.png')
+def luu(ten, arr):
+    for k, c in CO.items():
+        x, y, w, h = c['cat']; x, y, w, h = round(x), round(y), round(w), round(h); f = f'{RA}/{k}/{ten}.png'; os.makedirs(os.path.dirname(f), exist_ok=True)
+        v = cv2.resize(np.clip(arr[y:y+h, x:x+w], 0, 1).astype(np.float32), (c['W'], c['H']), interpolation=cv2.INTER_AREA)
+        Image.fromarray((v * 255 + .5).astype(np.uint8)).save(f, optimize=True)
+luu('sang', im)
 
 # --- 2. nền đêm: trời mới + mây ánh trăng + sao + trăng, người nhuộm ánh trăng
-yy, xx = np.mgrid[0:s, 0:s].astype(np.float32); t = (yy / s)[..., None]
+yy, xx = np.mgrid[-Y0:H-Y0, 0:W].astype(np.float32); t = np.clip(yy / s, 0, 1)[..., None]
 top, mid, low = (np.array(c) / 255 for c in [(7,11,34), (20,33,80), (48,66,124)])
 sky = np.where(t < .5, top + (mid - top) * t * 2, mid + (low - mid) * (t - .5) * 2)
 cloud = np.clip(((im[..., 0] - im[..., 2]) + .42) / .45, 0, 1)
@@ -47,11 +49,11 @@ lit = .30 + .45 * np.exp(-d / (.28 * s))
 sky = sky + (np.array([150, 170, 220]) / 255 - sky) * (cloud ** 1.5 * lit)[..., None]
 sky += np.exp(-d / (.075 * s))[..., None] * np.array([.30, .30, .26])
 rng = np.random.default_rng(28)
-star = np.zeros((s, s), np.float32)
-for _ in range(150):
-    px, py = rng.uniform(0, s), rng.uniform(0, s * .72); r = rng.choice([1.3, 1.8, 2.6], p=[.6, .3, .1])
+star = np.zeros((H, W), np.float32)
+for n in range(160):      # 10 sao cuối nằm ở dải trời phía trên bản 480x480
+    px, py = rng.uniform(0, s), rng.uniform(0, s * .72) if n < 150 else rng.uniform(-Y0, 0); r = rng.choice([1.3, 1.8, 2.6], p=[.6, .3, .1])
     if np.hypot(px - MX, py - MY) < .09 * s: continue
-    x0, x1, y0, y1 = int(max(px-9,0)), int(min(px+9,s)), int(max(py-9,0)), int(min(py+9,s))
+    x0, x1, y0, y1 = int(max(px-9,0)), int(min(px+9,W)), int(max(py-9+Y0,0)), int(min(py+9+Y0,H))
     star[y0:y1, x0:x1] += rng.uniform(.45, 1) * np.exp(-((xx[y0:y1,x0:x1]-px)**2 + (yy[y0:y1,x0:x1]-py)**2) / (2*r*r))
 sky += (star * (1 - cloud * .8))[..., None] * np.array([1, .97, .88])
 disc = np.clip(MR - d + .5, 0, 1); bite = np.clip(MR * .92 - np.hypot(xx - MX + MR*.45, yy - MY + MR*.22) + .5, 0, 1)
@@ -60,5 +62,5 @@ lum = im.mean(2, keepdims=True)
 ppl = (im * .72 + lum * .28) * np.array([.57, .62, .86])
 sh = np.roll(np.roll(m, 9, 0), -9, 1); rim = cv2.GaussianBlur(np.clip(m.astype(np.float32) - sh, 0, 1), (0, 0), 3)
 ppl += rim[..., None] * np.array([.22, .27, .36])
-save('bg_night', sky * (1 - a) + ppl * a)
+luu('toi', sky * (1 - a) + ppl * a)
 

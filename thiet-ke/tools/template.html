@@ -84,15 +84,16 @@ const BAT='M6 7h11a2 2 0 0 1 2 2v.5a.5 .5 0 0 0 .5 .5a.5 .5 0 0 1 .5 .5v3a.5 .5 
 const LEAF='M5 21c.5 -4.5 2.5 -8 7 -10M9 18c6.218 0 10.5 -3.288 11 -12v-2h-4.014c-9 0 -11.986 4 -12 9c0 1 0 3 2 5h3z';
 // Màu = còn bao nhiêu pin. Hình = chế độ (viên pin / chiếc lá khi tiết kiệm pin).
 const batLv=p=>p>50?0:p>30?1:p>15?2:p>5?3:4,BC=['#a9e57c','#a9e57c','#ffbf47','#ff6259','#ffffff'];
-const batIcon=()=>{const l=batLv(batt);return O(BC[l]+(saver?'':';transform:scale(1.32)'),saver?P(LEAF):P(BAT+['M7 10v4M10 10v4M13 10v4','M7 10v4M10 10v4','M7 10v4','M11.5 9.6v2.4M11.5 14.4v.01','M11.5 9.6v2.4M11.5 14.4v.01'][l]))};
+const batIcon=()=>{const l=batLv(batt);return O(BC[l]+(saver?'':';transform:scale(1.32)'),saver?P(LEAF):P(BAT)+(batt?`<rect x="5" y="8" width="${(13*Math.max(batt,4)/100).toFixed(2)}" height="8" fill="currentColor" stroke="none"/>`:''))};
+const TAT=O('#c9ced8',P('M10.6 10.6a2 2 0 0 0 2.8 2.8M16.7 16.7a9 9 0 0 1 -4.7 1.3c-3.6 0 -6.6 -2 -9 -6c1.3 -2.1 2.7 -3.7 4.3 -4.7m2.9 -1.1a9 9 0 0 1 1.8 -.2c3.6 0 6.6 2 9 6c-.7 1.1 -1.4 2.1 -2.1 2.9M3 3l18 18'));
 const MAXV={step:'99999',heart:'188',cal:'9999',temp:'-12°',uv:'11',rise:'06:08',set:'17:36',hum:'100%'},NOV={step:'0',heart:'--',cal:'0',temp:'--',uv:'--',rise:'--:--',set:'--:--',hum:'--'};
-const val=t=>t=='bat'?batt+'%':t=='heart'&&saver?'--':dc=='max'?MAXV[t]:dc=='none'?NOV[t]:T[t][1];
-const ico=t=>t=='bat'?batIcon():T[t][2],bcls=t=>t=='bat'?'b'+batLv(batt):'';
+const val=t=>t=='off'?'Tắt':t=='bat'?batt+'%':t=='heart'&&saver?'--':dc=='max'?MAXV[t]:dc=='none'?NOV[t]:T[t][1];
+const ico=t=>t=='off'?TAT:t=='bat'?batIcon():T[t][2],bcls=t=>t=='bat'?'b'+batLv(batt):'';
 const WD=['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY'];
 const DEF={pos:{date:[240,50],time:[240,99],s1:[67,195],s2:[413,195],s3:[127,341],s4:[240,341],s5:[353,341],s6:[147,404],s7:[240,404],s8:[333,404],aodrow:[240,412],off:[92,90],alarm:[78,126]},
  slot:{s1:'temp',s2:'uv',s3:'step',s4:'heart',s5:'cal',s6:'rise',s7:'bat',s8:'set'}};
 const SN={s1:'trái',s2:'phải',s3:'hàng 1 – trái',s4:'hàng 1 – giữa',s5:'hàng 1 – phải',s6:'hàng 2 – trái',s7:'hàng 2 – giữa',s8:'hàng 2 – phải'};
-const N=480;/*XU_LY_ANH*/
+const KC={W:480,H:480,bo:240,tren:136,duoi:385};/*XU_LY_ANH*/
 let L=structuredClone(DEF),mode='day',min=609,wd=0,sel='s3',drag=false,batt=75,saver=false,dc='norm',st={msg:false,off:false,alarm:false};
 const PH={sang:['Ban ngày','day'],toi:['Ban đêm','night'],aod:['AOD','aod']};for(const k in PH)PH[k]={k,ten:PH[k][0],md:PH[k][1],im:null,x:.5,y:.5,r:{value:100},url:null,kieu:'net'};
 // Ô trống: ban đêm tự làm tối từ ảnh ban ngày; AOD chỉ còn giờ và số liệu nếu ảnh ban ngày đã đổi.
@@ -104,7 +105,7 @@ function face(md,m){
  let h=bg;
  if(md!='edit')h+=at('date','date',`<b>${WD[wd]}</b>28/12/2026`)+at('time','time',hm(m));
  if(md=='aod')h+=at('aodrow','aodrow',['step','heart','bat'].map(t=>`<span class="${bcls(t)}">${ico(t)}${val(t)}</span>`).join(''));
- else for(const k in L.slot){const t=T[L.slot[k]];h+=at(k,`slot ${bcls(L.slot[k])} ${k>'s5'?'n':''} ${md=='edit'&&k==sel?'on':''}`,ico(L.slot[k])+`<span>${val(L.slot[k])}</span>`,md=='edit'?`role="button" tabindex="0" aria-label="Ô ${SN[k]}: ${t[0]}"`:'')}
+ else for(const k in L.slot){if(L.slot[k]=='off'&&md!='edit')continue;const t=T[L.slot[k]]||['Tắt'];h+=at(k,`slot ${bcls(L.slot[k])} ${k>'s5'?'n':''} ${md=='edit'&&k==sel?'on':''}`,ico(L.slot[k])+`<span>${val(L.slot[k])}</span>`,md=='edit'?`role="button" tabindex="0" aria-label="Ô ${SN[k]}: ${t[0]}"`:'')}
  if(md!='edit'){for(const k of['off','alarm'])if(st[k]&&!(md=='aod'&&k=='alarm'))h+=at(k,'st',ST[k][1]);if(st.msg&&md!='aod')h+=`<div class="sys">${ST.msg[1]}</div>`}
  return `<div class="face ${cls}">${h}</div>`}
 const MODES=[['day','Ban ngày'],['night','Ban đêm'],['edit','Chỉnh sửa trên đồng hồ'],['aod','Màn hình luôn bật']];
@@ -114,10 +115,10 @@ function draw(){
  $('thumbs').innerHTML=MODES.map(([k,n])=>`<button data-m="${k}" aria-pressed="${k==mode}"><div class="wrap">${face(k,k=='night'?(isDay(min)?1230:min):(isDay(min)?min:609))}</div>${n}</button>`).join('');
  $('hour').value=min;$('drag').classList.toggle('on',drag);
  const ed=mode=='edit';$('sl').textContent=ed?`Đang chọn ô ${SN[sel]}. Bấm ô khác trên mặt đồng hồ để đổi.`:'Bấm “Chỉnh sửa trên đồng hồ” để đổi thông tin từng ô.';
- $('opts').innerHTML=ed?Object.entries(T).map(([k,t])=>`<button class="b ${L.slot[sel]==k?'on':''}" data-t="${k}">${t[2]}${t[0]}</button>`).join(''):'';
+ $('opts').innerHTML=ed?[...Object.entries(T),['off',['Tắt ô này','',TAT]]].map(([k,t])=>`<button class="b ${L.slot[sel]==k?'on':''}" data-t="${k}">${t[2]}${t[0]}</button>`).join(''):'';
  $('stt').innerHTML=Object.entries(ST).map(([k,t])=>`<button class="b ${st[k]?'on':''}" aria-pressed="${st[k]}" data-s="${k}">${t[0]}</button>`).join('');
  $('bv').value=batt;$('bn').textContent=batt+'%';$('sv').classList.toggle('on',saver);$('sv').setAttribute('aria-pressed',saver);$('dc').value=dc;
- $('bt').textContent=['Trên 50%: xanh lá, 3 vạch.','31–50%: xanh lá, 2 vạch.','16–30%: vàng cam, 1 vạch.','6–15%: đỏ, dấu chấm than.','5% trở xuống: nền đỏ đặc.'][batLv(batt)]+(saver?' Tiết kiệm pin: đổi sang hình chiếc lá, ô nhịp tim hiện “--”. Bản cài trên đồng hồ chưa có hình chiếc lá này.':'');
+ $('bt').textContent=['Trên 50%: xanh lá.','31–50%: xanh lá.','16–30%: vàng cam.','6–15%: đỏ.','5% trở xuống: nền đỏ đặc.'][batLv(batt)]+(saver?' Tiết kiệm pin: đổi sang hình chiếc lá, ô nhịp tim hiện “--”. Bản cài trên đồng hồ chưa có hình chiếc lá này.':'');
  veAnh();fit()}
 $('wd').innerHTML=WD.map((w,i)=>`<option value="${i}">${w}</option>`).join('');$('wd').onchange=e=>{wd=+e.target.value;draw()};
 $('hour').oninput=e=>{min=+e.target.value;if(mode=='day'||mode=='night')mode=isDay(min)?'day':'night';draw()};

@@ -9,11 +9,9 @@ export function batteryLevel(percent) {
   return 4
 }
 
-// IMG_LEVEL chia 0-100% thành 20 nấc 5%. Trả về mức pin của từng nấc.
-export function batterySteps() {
-  const out = []
-  for (let i = 1; i <= 20; i++) out.push(batteryLevel(i * 5))
-  return out
+// Icon pin có 20 nấc, mỗi nấc 5%. 100% là nấc 20: viên pin đầy kín.
+export function batteryStep(percent) {
+  return Math.min(20, Math.max(1, Math.ceil(percent / 5)))
 }
 
 function minutes(t) {
